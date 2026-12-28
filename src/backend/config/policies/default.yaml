@@ -1,0 +1,51 @@
+version: 1
+
+allowed_action_types:
+  - vm_resize
+  - vm_deallocate
+  - delete_unattached_disk
+  - set_tag
+  - buy_reservation
+
+scopes:
+  subscriptions:
+    - "*"
+  resource_groups:
+    - "*"
+
+excluded_environments:
+  - sandbox
+  - decommissioned
+
+required_tags_by_environment:
+  prod:
+    - Owner
+    - CostCenter
+  production:
+    - Owner
+    - CostCenter
+
+approvals_required:
+  default: 1
+  prod: 2
+  production: 2
+
+max_monthly_impact_usd_by_approver_role:
+  viewer: 0
+  analyst: 5000
+  finops_admin: 50000
+  default: 1000
+
+change_windows:
+  prod:
+    timezone: UTC
+    weekdays: [1, 2, 3, 4, 5]
+    start: "08:00"
+    end: "18:00"
+    outside_window: deny
+  production:
+    timezone: UTC
+    weekdays: [1, 2, 3, 4, 5]
+    start: "08:00"
+    end: "18:00"
+    outside_window: deny

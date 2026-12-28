@@ -1,0 +1,17 @@
+.pytest_cache
+**/.pytest_cache
+__pycache__
+**/__pycache__
+*.pyc
+.venv
+venv
+**/.venv
+.env
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+*.egg-info
+.git
+evals/
+tests/

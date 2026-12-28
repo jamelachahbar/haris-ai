@@ -1,0 +1,208 @@
+[project]
+name = "haris-finops-api"
+version = "1.0.0"
+description = "Haris FinOps AI Assistant API - Intelligent Azure cost management and optimization"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+authors = [
+    { name = "Haris contributors" }
+]
+keywords = ["finops", "azure", "cost-management", "ai", "assistant"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.12",
+    "Framework :: FastAPI",
+]
+
+dependencies = [
+    # Microsoft Agent Framework (https://pypi.org/project/agent-framework/)
+    "agent-framework-core==1.0.0rc3",
+    "agent-framework-azure-ai==1.0.0rc3",
+    "a2a-sdk[fastapi]==1.4.1",
+
+    # Azure OpenAI and AI
+    "openai>=1.99.0",
+
+    # Azure SDKs
+    "azure-kusto-data==5.0.2",
+    "azure-identity==1.21.0",
+    "msal>=1.31,<2",
+    "azure-keyvault-secrets==4.9.0",
+    "azure-mgmt-core==1.5.0",
+    "azure-mgmt-costmanagement==4.0.1",
+    "azure-mgmt-resourcegraph==8.0.0",
+    "azure-mgmt-resource==23.2.0",
+    "azure-mgmt-subscription>=2.0.0",
+    "azure-mgmt-compute==33.0.0",
+    "azure-mgmt-network==27.0.0",
+    "azure-mgmt-storage==21.2.1",
+    "azure-mgmt-cognitiveservices>=13.5.0",  # For Speech resource discovery
+
+    # Durable memory backend (optional: MEMORY_BACKEND=cosmos)
+    "azure-cosmos>=4.9.0",
+
+    # Azure AI Services
+    "azure-search-documents==11.6.0b7",
+    "azure-ai-contentsafety==1.0.0",
+    "azure-ai-evaluation==1.18.11",
+    "azure-ai-inference>=1.0.0b9",
+    "azure-ai-projects==2.0.0b4",  # Pinned by agent-framework-core 1.0.0rc3 (2.0.0 GA available but breaks framework imports)
+    
+    # Token counting
+    "tiktoken==0.8.0",
+    
+    # Azure Monitoring and OpenTelemetry use a compatible patched release line.
+    "azure-monitor-opentelemetry==1.8.11",
+    "azure-monitor-opentelemetry-exporter==1.0.0b58",
+    
+    # Agent Framework accepts this patched OpenTelemetry version.
+    "opentelemetry-api==1.45.2",
+    "opentelemetry-exporter-otlp==1.45.2",
+    "opentelemetry-exporter-otlp-proto-common==1.45.2",
+    "opentelemetry-exporter-otlp-proto-grpc==1.45.2",
+    "opentelemetry-exporter-otlp-proto-http==1.45.2",
+    "opentelemetry-instrumentation>=0.52b1",
+    "opentelemetry-instrumentation-asgi>=0.52b1",
+    "opentelemetry-instrumentation-fastapi>=0.52b1",
+    "opentelemetry-instrumentation-langchain>=0.39.0",
+    "opentelemetry-instrumentation-openai>=0.39.0",
+    "opentelemetry-instrumentation-requests>=0.52b1",
+    "opentelemetry-proto==1.45.2",
+    "opentelemetry-resource-detector-azure>=0.1.5",
+    "opentelemetry-sdk==1.45.2",
+    "opentelemetry-semantic-conventions>=0.52b1",
+    "opentelemetry-util-http>=0.52b1",
+    
+    # Data Science & ML
+    "adtk==0.6.2",
+    "pandas>=2.0.0",
+    "pyarrow>=23.0.1",  # Parquet engine for FOCUS cost ingestion (read uploaded .parquet)
+    "scikit-learn==1.7.0",
+    
+    # Web Framework
+    "fastapi>=0.109.2",
+    "uvicorn[standard]>=0.31.1",
+    "python-multipart>=0.0.27",  # Security: Fixed DoS via unbounded multipart headers (CVE)
+    "aiohttp>=3.14.4,<4",  # Security: patched HTTP parser; excludes unsupported 4.0 prereleases.
+    "httpx==0.28.1",
+    
+    # MCP Protocol (>=1.24.0 required by agent-framework-core)
+    "mcp>=1.30.0",  # Security: patched session authorization and protocol handling.
+    
+    # Utilities
+    "bs4==0.0.2",
+    "pydantic",
+    "PyJWT[crypto]>=2.15.0",
+    "pyyaml>=6.0",
+    "pyodbc==5.2.0",
+    "python-dotenv",
+    "tavily-python==0.8.5",
+    "nest-asyncio>=1.5.0",
+    "certifi>=2026.10.18",
+    "gitpython>=3.2.1",
+    "nltk>=3.10.4",
+    "oauthlib>=4.0.1",
+    "pyasn1>=0.6.5",
+    "setuptools>=84.1.0",
+    "werkzeug>=3.1.9",
+    "filelock>=4.2.1",
+    "pillow>=13.0.0",
+    
+    # Speech processing
+    "torch==2.14.0",
+    "openai-whisper==20231117",
+    "pydub==0.25.1",
+    "azure-cognitiveservices-speech==1.40.0",
+]
+
+[project.urls]
+Repository = "https://github.com/jamelachahbar/haris-ai"
+Issues = "https://github.com/jamelachahbar/haris-ai/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.0.0",
+    "black>=26.10.1",  # Security: patched cache-file writes.
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+    "httpx>=0.24.0",
+    "debugpy",
+]
+evals = [
+    # Eval deps live in evals/pyproject.toml with their own venv
+    # due to azure-ai-evaluation/opentelemetry version conflicts.
+    # Run from evals/ directory: uv pip install -e "."
+]
+
+[tool.uv.extra-build-dependencies]
+# openai-whisper's setup.py imports pkg_resources at build time but doesn't
+# declare setuptools as a build dependency; uv's isolated build env needs it
+# declared explicitly or the build fails with ModuleNotFoundError: pkg_resources.
+openai-whisper = ["setuptools<81"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "a2a_server",
+    "api",
+    "auth",
+    "core",
+    "config",
+    "mcp_handlers",
+    "models",
+    "mcp_server",
+    "services",
+    "user_functions",
+    "utils",
+]
+
+[tool.uv]
+# UV-specific configuration for faster installs
+no-cache = false
+compile-bytecode = true
+prerelease = "allow"
+
+[tool.black]
+line-length = 100
+target-version = ['py312']
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]  # Line length handled by black
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+markers = [
+    "integration: tests requiring live Azure credentials or external services",
+    "live: tests requiring live Azure credentials (smoke tests)",
+]
+addopts = "-ra --strict-markers -m \"not live and not integration\""

@@ -1,0 +1,50 @@
+# ======================================================================================
+# Haris API - Terraform Variables Example
+# ======================================================================================
+# Copy this file to terraform.tfvars and fill in your values
+# ======================================================================================
+
+# REQUIRED: Set these via environment variables or fill in here
+# AZURE_SUBSCRIPTION_ID        = "your-subscription-id"
+# AZURE_RESOURCE_GROUP_NAME    = "rg-haris-dev"
+# auth_password                = "your-secure-password"  # Or set via TF_VAR_auth_password
+
+# PROJECT CONFIGURATION
+project_name      = "haris"
+base_name         = "haris"
+environment_name  = "dev"
+location          = "westus2"  # Alternative regions: eastus, centralus, westus3
+
+# APPLICATION CONFIGURATION
+azure_ai_agent_model_deployment_name = "gpt-6.1-sol"
+azure_openai_model_name              = "gpt-6-luna"
+azure_openai_model_deployment_name   = ""
+skill_admins                         = ""
+reasoning_effort                     = "medium"
+reasoning_verbosity                  = "low"
+
+# ADX Configuration (optional)
+# adx_cluster_url = "https://your-cluster.region.kusto.windows.net"
+# adx_database    = "FinOpsHub"
+
+# AUTHENTICATION
+auth_username      = "admin"
+session_ttl_hours  = "2"
+cookie_secure      = "true"
+cookie_samesite    = "none"
+
+# DEPLOYMENT OPTIONS
+deploy_with_frontend      = true
+deploy_with_skaelvox      = true
+deploy_with_aro_mcp       = false
+deploy_with_antvis_mcp    = true
+deploy_with_cosmos_memory = true
+grant_backend_cost_reader = false
+deploy_custom_roles       = false  # Set true if you have permissions and need custom roles
+
+# ACTION CENTER EXECUTION (disabled by default)
+actions_execute_enabled = false
+action_execution_identity = "obo" # obo or managed_identity
+
+# MODULE TELEMETRY
+enable_telemetry = true

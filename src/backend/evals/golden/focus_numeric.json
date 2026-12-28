@@ -1,0 +1,68 @@
+[
+  {
+    "question": "What is total amortized cost in June?",
+    "filters": {},
+    "metric": "EffectiveCost",
+    "expected": 35460
+  },
+  {
+    "question": "What is total invoiced cost in June?",
+    "filters": {},
+    "metric": "BilledCost",
+    "expected": 33390
+  },
+  {
+    "question": "What is total list cost in June?",
+    "filters": {},
+    "metric": "ListCost",
+    "expected": 36000
+  },
+  {
+    "question": "What is production subscription effective cost?",
+    "filters": {"SubAccountId": "demo-prod"},
+    "metric": "EffectiveCost",
+    "expected": 12420
+  },
+  {
+    "question": "How much did Azure OpenAI token usage cost?",
+    "filters": {"ServiceName": "Azure OpenAI Service", "ChargeCategory": "Usage"},
+    "metric": "EffectiveCost",
+    "expected": 2070
+  },
+  {
+    "question": "What is VM usage amortized cost across subscriptions?",
+    "filters": {"ServiceName": "Virtual Machines", "ChargeCategory": "Usage"},
+    "metric": "EffectiveCost",
+    "expected": 720
+  },
+  {
+    "question": "What is Azure Blob Storage effective cost?",
+    "filters": {"ServiceName": "Azure Blob Storage"},
+    "metric": "EffectiveCost",
+    "expected": 1260
+  },
+  {
+    "question": "How much was invoiced for upfront reservation purchases?",
+    "filters": {"ChargeCategory": "Purchase"},
+    "metric": "BilledCost",
+    "expected": 360
+  },
+  {
+    "question": "What was production OpenAI effective cost on June 15?",
+    "filters": {"SubAccountId": "demo-prod", "ServiceName": "Azure OpenAI Service", "ChargePeriodStart": "2026-06-15T00:00:00Z"},
+    "metric": "EffectiveCost",
+    "expected": 913
+  },
+  {
+    "question": "What was production OpenAI effective cost on June 14?",
+    "filters": {"SubAccountId": "demo-prod", "ServiceName": "Azure OpenAI Service", "ChargePeriodStart": "2026-06-14T00:00:00Z"},
+    "metric": "EffectiveCost",
+    "expected": 13
+  },
+  {
+    "question": "What is the negotiated contracted cost in June?",
+    "filters": {},
+    "metric": "ContractedCost",
+    "expected": 35730
+  }
+]

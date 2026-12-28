@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MCP Apps Sandbox Proxy</title>
+<!--
+  MCP Apps Sandbox Proxy (SEP-1865)
+  McpAppFrame loads this page in an iframe with sandbox="allow-scripts" (opaque
+  origin). nginx serves it with its own CSP header (see nginx.conf), separate from
+  the app shell's. It renders the View HTML in an inner srcdoc iframe, which
+  inherits that policy, plus the resource's declared CSP via <meta> when present.
+  All postMessage traffic is relayed between the host (parent) and the View (inner),
+  except messages starting with "ui/notifications/sandbox-".
+-->
+<style>
+  * { margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  iframe { width: 100%; height: 100%; border: none; display: block; }
+</style>
+</head>
+<body>
+<script>
+(function() {
+  'use strict';
+
+  let innerFrame = null;
+
+  // Notify parent that the sandbox proxy is ready
+  window.parent.postMessage({
+    jsonrpc: '2.0',
+    method: 'ui/notifications/sandbox-proxy-ready',
+    params: {}
+  }, '*');
+
+  window.addEventListener('message', function(event) {
+    const msg = event.data;
+    if (!msg || typeof msg !== 'object') return;
+
+    // From HOST (parent) → relay to inner View, or handle sandbox-specific messages
+    if (event.source === window.parent) {
+      // Handle sandbox resource ready — create the inner iframe
+      if (msg.jsonrpc === '2.0' && msg.method === 'ui/notifications/sandbox-resource-ready') {
+        const params = msg.params || {};
+        const html = params.html || '';
+        const hasDeclaredCsp = !!params.csp && typeof params.csp === 'object';
+        const csp = params.csp || {};
+        const permissions = params.permissions || {};
+        var imageProxyOrigin = '';
+        if (params.imageProxyOrigin != null) {
+          if (!URL.canParse(params.imageProxyOrigin)) {
+            console.error('Sandbox proxy: invalid image proxy origin');
+            return;
+          }
+          var imageProxyUrl = new URL(params.imageProxyOrigin);
+          if (imageProxyUrl.protocol !== 'https:' && imageProxyUrl.protocol !== 'http:') {
+            console.error('Sandbox proxy: unsupported image proxy protocol');
+            return;
+          }
+          imageProxyOrigin = imageProxyUrl.origin;
+        }
+
+        // Only let the View run scripts and submit forms; never same-origin,
+        // top navigation or popups-escaping, whatever the host asks for.
+        var allowedTokens = ['allow-scripts', 'allow-forms'];
+        var sandboxTokens = String(params.sandbox || 'allow-scripts')
+          .split(/\s+/)
+          .filter(function(t) { return allowedTokens.indexOf(t) !== -1; });
+        if (sandboxTokens.indexOf('allow-scripts') === -1) sandboxTokens.push('allow-scripts');
+
+        // Build CSP meta tag (only when the resource declared one; otherwise the
+        // proxy's own response-header CSP applies, which srcdoc inherits)
+        const cspParts = [
+          "default-src 'none'",
+          "script-src 'self' 'unsafe-inline' " + (csp.resourceDomains || []).join(' '),
+          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com " + (csp.resourceDomains || []).join(' '),
+          "img-src 'self' data: " + (csp.resourceDomains || []).join(' ') + ' ' + imageProxyOrigin,
+          "font-src 'self' https://fonts.gstatic.com " + (csp.resourceDomains || []).join(' '),
+          "media-src 'self' data: " + (csp.resourceDomains || []).join(' '),
+          "connect-src 'self' " + (csp.connectDomains || []).join(' '),
+          "frame-src " + ((csp.frameDomains || []).join(' ') || "'none'"),
+          "object-src 'none'",
+          "base-uri 'self'"
+        ];
+        const cspValue = cspParts.join('; ').replace(/\s+/g, ' ').trim();
+
+        // Build allow attribute for Permission Policy
+        var allowParts = [];
+        if (permissions.camera) allowParts.push('camera');
+        if (permissions.microphone) allowParts.push('microphone');
+        if (permissions.geolocation) allowParts.push('geolocation');
+        if (permissions.clipboardWrite) allowParts.push('clipboard-write');
+
+        var injectedHtml = html;
+        if (hasDeclaredCsp) {
+          var cspMeta = '<meta http-equiv="Content-Security-Policy" content="' +
+            cspValue.replace(/"/g, '&quot;') + '">';
+          injectedHtml = /<head/i.test(html)
+            ? html.replace(/<head([^>]*)>/i, '<head$1>' + cspMeta)
+            : cspMeta + html;
+        }
+
+        // Replace any previous View
+        if (innerFrame && innerFrame.parentNode) {
+          innerFrame.parentNode.removeChild(innerFrame);
+        }
+
+        // Create inner iframe. srcdoc (not document.write) because a frame
+        // sandboxed without allow-same-origin has an opaque origin, so the
+        // proxy cannot reach its contentDocument.
+        innerFrame = document.createElement('iframe');
+        innerFrame.setAttribute('sandbox', sandboxTokens.join(' '));
+        if (allowParts.length > 0) {
+          innerFrame.allow = allowParts.join('; ');
+        }
+        innerFrame.srcdoc = injectedHtml;
+        document.body.appendChild(innerFrame);
+        return;
+      }
+
+      // Block sandbox-specific messages from reaching the View
+      if (msg.jsonrpc === '2.0' && typeof msg.method === 'string' &&
+          msg.method.startsWith('ui/notifications/sandbox-')) {
+        return;
+      }
+
+      // Relay everything else to inner View
+      if (innerFrame && innerFrame.contentWindow) {
+        innerFrame.contentWindow.postMessage(msg, '*');
+      }
+      return;
+    }
+
+    // From inner View → relay to HOST (parent)
+    if (innerFrame && event.source === innerFrame.contentWindow) {
+      // Block sandbox-specific messages from reaching the host
+      if (msg.jsonrpc === '2.0' && typeof msg.method === 'string' &&
+          msg.method.startsWith('ui/notifications/sandbox-')) {
+        return;
+      }
+      window.parent.postMessage(msg, '*');
+      return;
+    }
+  });
+})();
+</script>
+</body>
+</html>

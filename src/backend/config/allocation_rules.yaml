@@ -1,0 +1,4 @@
+# First matching rule wins. Regexes use Python search semantics, case-insensitive.
+# Replace this empty list with organization-owned mappings before production use.
+shared_split_method: evenly
+rules: []

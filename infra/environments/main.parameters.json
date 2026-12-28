@@ -1,0 +1,56 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "containerAppAntvisMcpScaleMinReplicas": { "value": 0 },
+    "containerAppAroMcpScaleMinReplicas": { "value": 0 },
+    "containerAppFrontendScaleMinReplicas": { "value": 0 },
+    "containerAppScaleMinReplicas": { "value": 0 },
+    "containerAppSkaelvoxScaleMinReplicas": { "value": 0 },
+    "projectName": {
+      "value": "haris"
+    },
+    "environmentName": {
+      "value": "dev"
+    },
+    "location": {
+      "value": "eastus2"
+    },
+    "tags": {
+      "value": {
+        "project": "haris",
+        "environment": "dev",
+        "owner": "haris-team",
+        "cost-center": "engineering",
+        "deployment-method": "bicep-avm"
+      }
+    },
+    "deployWithFrontend": {
+      "value": true
+    },
+    "deployWithSkaelvox": {
+      "value": true
+    },
+    "deployWithAroMcp": {
+      "value": true
+    },
+    "deployWithAntvisMcp": {
+      "value": true
+    },
+    "reasoningEffort": {
+      "value": "medium"
+    },
+    "reasoningVerbosity": {
+      "value": "low"
+    },
+    "weeklyInsightsMode": {
+      "value": "off"
+    },
+    "weeklyInsightsGenerationEnabled": {
+      "value": false
+    },
+    "weeklyInsightsNotificationsEnabled": {
+      "value": false
+    }
+  }
+}

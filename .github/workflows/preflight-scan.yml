@@ -1,0 +1,36 @@
+# Weekly Haris Preflight scan of what main deploys: a tracking issue with every
+# finding, and one fix pull request per rule (updated in place, never re-proposed
+# once closed without merging).
+name: "Preflight: weekly cost scan"
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"   # Mondays, 06:17 Brussels
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - infra/**
+      - .github/workflows/preflight-scan.yml
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+
+concurrency:
+  group: cost-scan
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    # Off until the haris-preflight Action is public: set the PREFLIGHT_WORKFLOWS repository variable to "on".
+    if: vars.PREFLIGHT_WORKFLOWS == 'on'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: jamelachahbar/haris-preflight/scan@v1
+        with:
+          policy: infra/cost-policy.yml
+          open-fix-prs: true
+          haris-url: ${{ vars.HARIS_URL }}

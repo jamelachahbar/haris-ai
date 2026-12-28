@@ -1,0 +1,31 @@
+{
+  "servers": {
+    "haris-serena": {
+      "command": "serena",
+      "args": [
+        "start-mcp-server",
+        "--context",
+        "vscode",
+        "--project",
+        "${workspaceFolder}"
+      ]
+    },
+    "haris-preflight": {
+      "type": "stdio",
+      "command": "powershell.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "$ErrorActionPreference = 'Stop'; try { $authInfo = New-Object System.Diagnostics.ProcessStartInfo; $authInfo.FileName = 'gh.exe'; $authInfo.Arguments = 'auth token'; $authInfo.UseShellExecute = $false; $authInfo.CreateNoWindow = $true; $authInfo.RedirectStandardOutput = $true; $authInfo.RedirectStandardError = $true; $auth = [System.Diagnostics.Process]::Start($authInfo); $token = $auth.StandardOutput.ReadToEnd().Trim(); $null = $auth.StandardError.ReadToEnd(); $auth.WaitForExit(); if ($auth.ExitCode -ne 0 -or [string]::IsNullOrWhiteSpace($token)) { [Console]::Error.WriteLine('Haris Preflight: gh auth token unavailable; authenticate GitHub CLI first.'); exit 1 }; $auth.Dispose(); $info = New-Object System.Diagnostics.ProcessStartInfo; $info.FileName = Join-Path $env:HARIS_PREFLIGHT_BACKEND '.venv\\Scripts\\python.exe'; $info.Arguments = '-m haris_preflight.mcp_server'; $info.WorkingDirectory = $env:HARIS_PREFLIGHT_BACKEND; $info.UseShellExecute = $false; $info.EnvironmentVariables['HARIS_GITHUB_TOKEN'] = $token; $child = [System.Diagnostics.Process]::Start($info); $token = $null; $info.EnvironmentVariables.Remove('HARIS_GITHUB_TOKEN'); $child.WaitForExit(); exit $child.ExitCode } catch { [Console]::Error.WriteLine('Haris Preflight: launcher failed; verify GitHub CLI authentication and backend virtual environment.'); exit 1 }"
+      ],
+      "cwd": "${workspaceFolder}\\src\\backend",
+      "env": {
+        "HARIS_PREFLIGHT_BACKEND": "${workspaceFolder}\\src\\backend",
+        "PATH": "${env:USERPROFILE}\\.azure\\bin;${env:PATH}",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    }
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "baseName": {
+      "value": "${BASE_NAME=haris}"
+    },
+    "location": {
+      "value": "${HARIS_LOCATION=eastus2}"
+    },
+    "apiAppExists": {
+      "value": "${SERVICE_API_RESOURCE_EXISTS=false}"
+    },
+    "deployWithFrontend": {
+      "value": "${DEPLOY_FRONTEND=true}"
+    },
+    "deployWithEntraAuth": {
+      "value": "${DEPLOY_ENTRA_AUTH=true}"
+    },
+    "entraManageAdminConsent": {
+      "value": "${ENTRA_MANAGE_ADMIN_CONSENT=true}"
+    },
+    "deployWithCosmosMemory": {
+      "value": "${DEPLOY_COSMOS_MEMORY=true}"
+    },
+    "deployWithAzureMcp": {
+      "value": "${DEPLOY_AZURE_MCP=true}"
+    },
+    "azureMcpManageAppRoleGrant": {
+      "value": "${AZURE_MCP_MANAGE_APP_ROLE_GRANT=true}"
+    },
+    "azureMcpMode": {
+      "value": "${AZURE_MCP_MODE=namespace}"
+    },
+    "deployFoundryToolbox": {
+      "value": "${DEPLOY_FOUNDRY_TOOLBOX=false}"
+    },
+    "foundryToolboxName": {
+      "value": "${FOUNDRY_TOOLBOX_NAME=haris-tools}"
+    },
+    "mcpToolboxUrl": {
+      "value": "${MCP_TOOLBOX_URL=}"
+    },
+    "mcpToolboxServers": {
+      "value": "${MCP_TOOLBOX_SERVERS=microsoft_learn}"
+    },
+    "mcpToolboxApprovalMode": {
+      "value": "${MCP_TOOLBOX_APPROVAL_MODE=always}"
+    },
+    "deployWithAroMcp": {
+      "value": "${DEPLOY_ARO_MCP=false}"
+    },
+    "deployWithAntvisMcp": {
+      "value": "${DEPLOY_ANTVIS_MCP=true}"
+    },
+    "deployWithSkaelvox": {
+      "value": "${DEPLOY_SKAELVOX=true}"
+    },
+    "deployCustomRoles": {
+      "value": "${DEPLOY_CUSTOM_ROLES=false}"
+    },
+    "grantProjectCostReader": {
+      "value": "${GRANT_PROJECT_COST_READER=true}"
+    },
+    "grantBackendCostReader": {
+      "value": "${GRANT_BACKEND_COST_READER=false}"
+    },
+    "azureAiAgentModelDeploymentName": {
+      "value": "${AZURE_AI_AGENT_MODEL_DEPLOYMENT_NAME=gpt-6.1-sol}"
+    },
+    "azureAiAgentModelVersion": {
+      "value": "${AZURE_AI_AGENT_MODEL_VERSION=2026-09-29}"
+    },
+    "azureAiAgentModelSku": {
+      "value": "${AZURE_AI_AGENT_MODEL_SKU=GlobalStandard}"
+    },
+    "azureAiAgentModelCapacity": {
+      "value": "${AZURE_AI_AGENT_MODEL_CAPACITY=300}"
+    },
+    "azureOpenAiModelName": {
+      "value": "${AZURE_OPENAI_MODEL_NAME=gpt-6-luna}"
+    },
+    "azureOpenAiModelDeploymentName": {
+      "value": "${AZURE_OPENAI_MODEL_DEPLOYMENT_NAME=}"
+    },
+    "azureOpenAiModelVersion": {
+      "value": "${AZURE_OPENAI_MODEL_VERSION=2026-09-22}"
+    },
+    "azureOpenAiModelSku": {
+      "value": "${AZURE_OPENAI_MODEL_SKU=GlobalStandard}"
+    },
+    "azureOpenAiModelCapacity": {
+      "value": "${AZURE_OPENAI_MODEL_CAPACITY=500}"
+    },
+    "reasoningEffort": {
+      "value": "${REASONING_EFFORT=medium}"
+    },
+    "reasoningVerbosity": {
+      "value": "${REASONING_VERBOSITY=low}"
+    },
+    "adxClusterUrl": {
+      "value": "${ADX_CLUSTER_URL=}"
+    },
+    "adxDatabase": {
+      "value": "${ADX_DATABASE=}"
+    },
+    "authUsername": {
+      "value": "${AUTH_USERNAME=admin}"
+    },
+    "authPassword": {
+      "value": "${AUTH_PASSWORD=}"
+    },
+    "entraOnlySignIn": {
+      "value": "${ENTRA_ONLY_SIGN_IN=false}"
+    },
+    "sessionTtlHours": {
+      "value": "${SESSION_TTL_HOURS=2}"
+    },
+    "idleTimeoutMinutes": {
+      "value": "${IDLE_TIMEOUT_MINUTES=30}"
+    },
+    "featurePreviewPrincipals": {
+      "value": "${FEATURE_PREVIEW_PRINCIPALS=}"
+    },
+    "weeklyInsightsMode": {
+      "value": "${WEEKLY_INSIGHTS_MODE=off}"
+    },
+    "weeklyInsightsGenerationEnabled": {
+      "value": "${WEEKLY_INSIGHTS_GENERATION_ENABLED=false}"
+    },
+    "weeklyInsightsNotificationsEnabled": {
+      "value": "${WEEKLY_INSIGHTS_NOTIFICATIONS_ENABLED=false}"
+    },
+    "deployWithIndependentFinopsJobs": {
+      "value": "${DEPLOY_INDEPENDENT_FINOPS_JOBS=false}"
+    },
+    "harisDigestActionOwnerId": {
+      "value": "${HARIS_DIGEST_ACTION_OWNER_ID=}"
+    },
+    "harisActionsExecute": {
+      "value": "${HARIS_ACTIONS_EXECUTE=false}"
+    },
+    "actionExecutionIdentity": {
+      "value": "${HARIS_EXECUTION_IDENTITY=obo}"
+    },
+    "preflightMode": {
+      "value": "${PREFLIGHT_MODE=off}"
+    },
+    "preflightAllowedRepos": {
+      "value": "${PREFLIGHT_ALLOWED_REPOS=}"
+    },
+    "preflightDelegatedReporters": {
+      "value": "${PREFLIGHT_DELEGATED_REPORTERS=}"
+    },
+    "preflightAdmins": {
+      "value": "${PREFLIGHT_ADMINS=}"
+    },
+    "skillAdmins": {
+      "value": "${SKILL_ADMINS=}"
+    },
+    "preflightViewers": {
+      "value": "${PREFLIGHT_VIEWERS=}"
+    },
+    "preflightContextProvider": {
+      "value": "${PREFLIGHT_CONTEXT_PROVIDER=none}"
+    },
+    "preflightSubscriptions": {
+      "value": "${PREFLIGHT_SUBSCRIPTIONS=}"
+    },
+    "preflightRepoScopes": {
+      "value": "${PREFLIGHT_REPO_SCOPES=}"
+    },
+    "preflightVerifyEnabled": {
+      "value": "${PREFLIGHT_VERIFY_ENABLED=false}"
+    },
+    "preflightLedgerOwnerId": {
+      "value": "${PREFLIGHT_LEDGER_OWNER_ID=}"
+    },
+    "frontendProvisioning": {
+      "value": {
+        "name": "${HARIS_UI_APP_NAME=}",
+        "image": "${HARIS_UI_IMAGE=mcr.microsoft.com/azuredocs/containerapps-helloworld:latest}",
+        "registryServer": "${HARIS_UI_REGISTRY_SERVER=}",
+        "registryIdentity": "${HARIS_UI_REGISTRY_IDENTITY=}"
+      }
+    }
+  }
+}

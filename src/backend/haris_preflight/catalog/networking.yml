@@ -1,0 +1,394 @@
+# Wave 1: landing zone and networking.
+#
+# Meter names come from the live Retail Prices API (scripts/dump_meters.py).
+# Every entry has samples; the self-check prices each one against the live API,
+# so a renamed meter fails CI instead of pricing at zero.
+#
+# Quantities are in the meter's base unit: `hours` (730), `days`, `month` (1),
+# or a count. `unit` is checked against the meter's unitOfMeasure.
+
+microsoft.network/applicationgateways:
+  service: Application Gateway
+  query: {serviceName: Application Gateway}
+  vars:
+    tier: lower(p('properties.sku.tier', ''))
+    size: p('properties.sku.name', '')
+    fixed_instances: p('properties.sku.capacity', none)
+    min_instances: p('properties.autoscaleConfiguration.minCapacity', none)
+    instances: default(min_instances, default(fixed_instances, 0))
+  summary: "{p('properties.sku.tier', '')} · {instances} instances minimum"
+  unknown_when:
+    - if: tier == ''
+      note: Application Gateway tier unresolved
+  variants:
+    - when: tier in ['standard_v2', 'waf_v2', 'basic']
+      query:
+        serviceName: Application Gateway
+        productName: "{'Application Gateway WAF v2' if tier == 'waf_v2' else ('Application Gateway Basic v2' if tier == 'basic' else 'Application Gateway Standard v2')}"
+      note: >-
+        Capacity units above the reserved minimum are usage-based (connections, throughput, compute);
+        set capacity_units for the monthly average.
+      components:
+        - label: Fixed cost
+          meter: "{'Basic' if tier == 'basic' else 'Standard'} Fixed Cost"
+          quantity: hours
+          unit: hour
+        - label: Reserved capacity units ({instances} instances × 10)
+          meter: "{'Basic' if tier == 'basic' else 'Standard'} Capacity Units"
+          quantity: instances * 10 * hours
+          unit: hour
+        - label: Capacity units above the minimum
+          meter: "{'Basic' if tier == 'basic' else 'Standard'} Capacity Units"
+          usage: capacity_units
+          quantity: hours
+          unit: hour
+    - when: tier in ['standard', 'waf']
+      query:
+        serviceName: Application Gateway
+        productName: "{'WAF Application Gateway' if tier == 'waf' else 'Basic Application Gateway'}"
+      note: v1 gateways are retiring; plan the move to v2.
+      components:
+        - label: "{size} × {fixed_instances}"
+          meter: "{after(size, '_')} Gateway"
+          quantity: default(fixed_instances, 1) * hours
+          unit: hour
+  samples:
+    - properties: {sku: {name: Standard_v2, tier: Standard_v2}, autoscaleConfiguration: {minCapacity: 1, maxCapacity: 10}}
+    - properties: {sku: {name: WAF_v2, tier: WAF_v2, capacity: 2}}
+
+microsoft.network/azurefirewalls:
+  service: Azure Firewall
+  query: {serviceName: Azure Firewall}
+  vars:
+    tier: p('properties.sku.tier', 'Standard')
+    hub: lower(p('properties.sku.name', 'AZFW_VNet')) == 'azfw_hub'
+  summary: "{tier}{' · secured virtual hub' if hub else ''}"
+  unknown_when:
+    - if: tier == ''
+      note: Firewall tier unresolved
+  variants:
+    - when: hub
+      components:
+        - label: Deployment
+          meter: {contains: ["{tier} ", "hub deployment"], exclude: [ai security]}
+          quantity: hours
+          unit: hour
+        - label: Data processed
+          meter: {contains: ["{tier} ", "hub data processed"], exclude: [ai security, data loss]}
+          usage: data_processed_gb
+          unit: gb
+    - components:
+        - {label: Deployment, meter: "{tier} Deployment", quantity: hours, unit: hour}
+        - {label: Data processed, meter: "{tier} Data Processed", usage: data_processed_gb, unit: gb}
+  note: Capacity units for scale-out and premium add-ons are usage-based.
+  samples:
+    - properties: {sku: {name: AZFW_VNet, tier: Standard}}
+    - properties: {sku: {name: AZFW_VNet, tier: Premium}}
+    - properties: {sku: {name: AZFW_Hub, tier: Premium}}
+    - properties: {sku: {name: AZFW_VNet, tier: Basic}}
+      usage: {data_processed_gb: 100}
+
+microsoft.network/natgateways:
+  service: NAT Gateway
+  query: {serviceName: NAT Gateway, armRegionName: Global}
+  vars:
+    sku: p('sku.name', 'Standard')
+  summary: "{sku}"
+  unknown_when:
+    - if: lower(sku) == 'standardv2'
+      note: StandardV2 NAT Gateway has no hourly retail meter yet
+  components:
+    - label: Gateway
+      meter: Standard Gateway
+      quantity: hours
+      unit: hour
+    - label: Data processed
+      meter: Standard Data Processed
+      usage: data_processed_gb
+      unit: gb
+  samples:
+    - sku: {name: Standard}
+
+microsoft.network/publicipaddresses:
+  service: Public IP
+  query: {serviceName: Virtual Network, productName: IP Addresses}
+  vars:
+    sku: p('sku.name', 'Basic')
+    tier: p('sku.tier', 'Regional')
+    static: lower(p('properties.publicIPAllocationMethod', 'Static' if lower(sku) == 'standard' else 'Dynamic')) == 'static'
+    v6: lower(p('properties.publicIPAddressVersion', 'IPv4')) == 'ipv6'
+  summary: "{sku} · {tier} · {'static' if static else 'dynamic'}"
+  unknown_when:
+    - if: v6
+      note: IPv6 public IPs are not priced yet
+  variants:
+    - when: lower(tier) == 'global'
+      components:
+        - {label: Global static IP, meter: Global IPv4 Static Public IP, quantity: hours, unit: hour}
+    - when: lower(sku) == 'standard'
+      components:
+        - {label: Standard static IP, meter: Standard IPv4 Static Public IP, quantity: hours, unit: hour}
+    - note: Basic SKU public IPs are retired; move to Standard.
+      components:
+        - label: "Basic {'static' if static else 'dynamic'} IP"
+          meter: "Basic IPv4 {'Static' if static else 'Dynamic'} Public IP"
+          quantity: hours
+          unit: hour
+  samples:
+    - sku: {name: Standard, tier: Regional}
+      properties: {publicIPAllocationMethod: Static}
+
+microsoft.network/publicipprefixes:
+  service: Public IP
+  query: {serviceName: Virtual Network, productName: Public IP Prefix}
+  vars:
+    length: p('properties.prefixLength', none)
+    addresses: pow(2, 32 - length)
+    global_: lower(p('sku.tier', 'Regional')) == 'global'
+  summary: "/{length} · {addresses} addresses"
+  unknown_when:
+    - if: length is none
+      note: Prefix length unresolved
+  components:
+    - label: "{addresses} static addresses"
+      meter: "{'Global Static Public IP' if global_ else 'Standard Static IP Addresses'}"
+      quantity: addresses * hours
+      unit: hour
+  samples:
+    - sku: {name: Standard}
+      properties: {prefixLength: 30}
+
+microsoft.network/bastionhosts:
+  service: Azure Bastion
+  query: {serviceName: Azure Bastion}
+  vars:
+    sku: p('sku.name', 'Basic')
+    units: num(p('properties.scaleUnits', 2), 2)
+  summary: "{sku}{' · ' + str(units) + ' scale units' if lower(sku) in ['standard', 'premium'] else ''}"
+  free_when: lower(sku) == 'developer'
+  free_note: Developer SKU has no charge
+  components:
+    - {label: "{sku} gateway", meter: "{sku} Gateway", quantity: hours, unit: hour}
+    - label: Additional scale units ({units - 2})
+      when: lower(sku) in ['standard', 'premium'] and units > 2
+      meter: "{sku} Additional Gateway"
+      quantity: (units - 2) * hours
+      unit: hour
+  note: Outbound data transfer is usage-based.
+  samples:
+    - sku: {name: Standard}
+      properties: {scaleUnits: 3}
+    - sku: {name: Basic}
+
+microsoft.network/loadbalancers:
+  service: Load Balancer
+  query: {serviceName: Load Balancer, armRegionName: Global}
+  vars:
+    sku: p('sku.name', 'Basic')
+    rules: count('properties.loadBalancingRules') + count('properties.outboundRules')
+  summary: "{sku} · {rules} rules"
+  free_when: lower(sku) == 'basic'
+  free_note: Basic Load Balancer has no charge (retired; move to Standard)
+  variants:
+    - when: lower(sku) == 'gateway'
+      components:
+        - {label: Gateway load balancer, meter: Gateway, quantity: hours, unit: hour}
+        - {label: Data processed, meter: Gateway Data Processed, usage: data_processed_gb, unit: gb}
+    - when: rules == 0
+      free: No load-balancing or outbound rules, so no hourly charge
+    - components:
+        - label: First 5 rules
+          meter: "{sku} Included LB Rules and Outbound Rules"
+          quantity: hours
+          unit: hour
+        - label: Rules above 5 ({rules - 5})
+          when: rules > 5
+          meter: "{sku} Overage LB Rules and Outbound Rules"
+          quantity: (rules - 5) * hours
+          unit: hour
+        - {label: Data processed, meter: "{sku} Data Processed", usage: data_processed_gb, unit: gb}
+  samples:
+    - sku: {name: Standard}
+      properties: {loadBalancingRules: [{}, {}, {}, {}, {}, {}, {}], outboundRules: []}
+
+microsoft.network/ddosprotectionplans:
+  service: DDoS Protection
+  query: {serviceName: Azure DDOS Protection}
+  summary: Network Protection plan
+  components:
+    - {label: Network Protection plan, meter: Network Protection Plan, quantity: hours, unit: hour}
+    - label: Protected resources above 100
+      meter: Network Protection Resource
+      usage: protected_resources_over_100
+      quantity: hours
+      unit: hour
+  note: One plan covers up to 100 public IPs across subscriptions in the tenant; share it rather than deploying one per landing zone.
+  samples:
+    - {}
+
+microsoft.network/virtualnetworkgateways:
+  service: Virtual network gateway
+  query:
+    serviceName: "{'ExpressRoute' if er else 'VPN Gateway'}"
+  vars:
+    er: lower(p('properties.gatewayType', 'Vpn')) == 'expressroute'
+    sku: p('properties.sku.name', '')
+  summary: "{'ExpressRoute' if er else 'VPN'} · {sku}"
+  unknown_when:
+    - if: sku == ''
+      note: Gateway SKU unresolved
+    - if: er and lower(sku) == 'ergwscale'
+      note: Scalable ExpressRoute gateways are billed per scale unit in use; set monthly (an owner estimate) in cost-policy usage
+  variants:
+    - when: er
+      components:
+        - label: "{sku} gateway"
+          meter: "{'Standard' if lower(sku) == 'standard' else ('High Performance' if lower(sku) == 'highperformance' else ('Ultra High Performance' if lower(sku) == 'ultraperformance' else sku))} Gateway"
+          quantity: hours
+          unit: hour
+    - when: lower(sku) == 'basic'
+      components:
+        - {label: Basic gateway, meter: {meterName: Basic Gateway, skuName: Basic}, quantity: hours, unit: hour}
+    - components:
+        - label: "{sku} gateway"
+          meter: {meterName: "{sku}", skuName: "{sku}"}
+          quantity: hours
+          unit: hour
+  note: "{'Circuit and egress are billed separately.' if er else 'The first 10 site-to-site tunnels are included; extra tunnels, P2S connections and egress are usage-based.'}"
+  samples:
+    - properties: {gatewayType: Vpn, sku: {name: VpnGw2AZ, tier: VpnGw2AZ}}
+    - properties: {gatewayType: ExpressRoute, sku: {name: ErGw1AZ, tier: ErGw1AZ}}
+    - properties: {gatewayType: ExpressRoute, sku: {name: Standard, tier: Standard}}
+
+microsoft.network/virtualhubs:
+  service: Virtual WAN
+  query: {serviceName: Virtual WAN}
+  vars:
+    sku: p('properties.sku', 'Standard')
+    riu: num(p('properties.virtualRouterAutoScaleConfiguration.minCapacity', 2), 2)
+  summary: "{sku} hub · {riu} routing units"
+  free_when: lower(sku) == 'basic'
+  free_note: Basic hubs have no hourly charge
+  components:
+    - {label: Standard hub, meter: Standard Hub Unit, quantity: hours, unit: hour}
+    - label: Routing infrastructure units above 2 ({riu - 2})
+      when: riu > 2
+      meter: Routing Infrastructure Unit
+      quantity: (riu - 2) * hours
+      unit: hour
+    - {label: Data processed, meter: Standard Hub Data Processed, usage: data_processed_gb, unit: gb}
+  samples:
+    - properties: {sku: Standard, virtualRouterAutoScaleConfiguration: {minCapacity: 3}}
+
+microsoft.network/vpngateways:
+  service: Virtual WAN
+  query: {serviceName: Virtual WAN}
+  vars:
+    units: num(p('properties.vpnGatewayScaleUnit', 1), 1)
+  summary: "S2S VPN · {units} scale units"
+  components:
+    - {label: "S2S scale units ({units})", meter: VPN S2S Scale Unit, quantity: units * hours, unit: hour}
+    - {label: S2S connections, meter: VPN S2S Connection Unit, usage: connections, quantity: hours, unit: hour}
+  samples:
+    - properties: {vpnGatewayScaleUnit: 1}
+
+microsoft.network/p2svpngateways:
+  service: Virtual WAN
+  query: {serviceName: Virtual WAN}
+  vars:
+    units: num(p('properties.vpnGatewayScaleUnit', 1), 1)
+  summary: "P2S VPN · {units} scale units"
+  components:
+    - {label: "P2S scale units ({units})", meter: VPN P2S Scale Unit, quantity: units * hours, unit: hour}
+    - {label: P2S connections, meter: VPN P2S Connection Unit, usage: connections, quantity: hours, unit: hour}
+  samples:
+    - properties: {vpnGatewayScaleUnit: 1}
+
+microsoft.network/expressroutegateways:
+  service: Virtual WAN
+  query: {serviceName: Virtual WAN}
+  vars:
+    units: num(p('properties.autoScaleConfiguration.bounds.min', 1), 1)
+  summary: "ExpressRoute · {units} scale units"
+  components:
+    - {label: "ExpressRoute scale units ({units})", meter: ExpressRoute Scale Unit, quantity: units * hours, unit: hour}
+    - {label: ExpressRoute connections, meter: ExpressRoute Connection Unit, usage: connections, quantity: hours, unit: hour}
+  samples:
+    - properties: {autoScaleConfiguration: {bounds: {min: 1}}}
+
+microsoft.cdn/profiles:
+  service: Front Door
+  query: {serviceName: Azure Front Door Service, productName: Azure Front Door, armRegionName: Zone 1}
+  vars:
+    sku: p('sku.name', '')
+    tier: "'Premium' if has(sku, 'premium_azurefrontdoor') else ('Standard' if has(sku, 'standard_azurefrontdoor') else '')"
+  summary: "{sku}"
+  unknown_when:
+    - if: tier == ''
+      note: Classic CDN SKUs are not priced yet
+  components:
+    - {label: "{tier} base fee", meter: "{tier} Base Fees", quantity: month, unit: month}
+    - {label: Requests, meter: "{tier} Requests", usage: requests_per_month, unit: count}
+    - {label: Data transfer out (zone 1), meter: "{tier} Data Transfer Out", usage: egress_gb, unit: gb}
+  note: Zone 1 (North America, Europe) rates.
+  samples:
+    - sku: {name: Standard_AzureFrontDoor}
+    - sku: {name: Premium_AzureFrontDoor}
+      usage: {requests_per_month: 10000000, egress_gb: 500}
+
+microsoft.network/dnszones:
+  service: Azure DNS
+  query: {serviceName: Azure DNS, skuName: Public, armRegionName: Zone 1}
+  summary: Public zone
+  components:
+    - {label: Hosted zone, meter: Public Zone, quantity: 1, unit: count}
+    - {label: Queries, meter: Public Queries, usage: queries_per_month, unit: count}
+  samples:
+    - {}
+
+microsoft.network/privatednszones:
+  service: Azure DNS
+  query: {serviceName: Azure DNS, skuName: Private, armRegionName: Zone 1}
+  summary: Private zone
+  components:
+    - {label: Hosted zone, meter: Private Zone, quantity: 1, unit: count}
+    - {label: Queries, meter: Private Queries, usage: queries_per_month, unit: count}
+  samples:
+    - {}
+
+microsoft.network/dnsresolvers/inboundendpoints:
+  service: DNS Private Resolver
+  query: {serviceName: Azure DNS, skuName: Private Resolver, armRegionName: Zone 1}
+  summary: Inbound endpoint
+  components:
+    - {label: Inbound endpoint, meter: Private Resolver Inbound Endpoint, quantity: 1, unit: count}
+  samples:
+    - {}
+
+microsoft.network/dnsresolvers/outboundendpoints:
+  service: DNS Private Resolver
+  query: {serviceName: Azure DNS, skuName: Private Resolver, armRegionName: Zone 1}
+  summary: Outbound endpoint
+  components:
+    - {label: Outbound endpoint, meter: Private Resolver Outbound Endpoint, quantity: 1, unit: count}
+  samples:
+    - {}
+
+microsoft.network/dnsforwardingrulesets:
+  service: DNS Private Resolver
+  query: {serviceName: Azure DNS, skuName: Private Resolver, armRegionName: Zone 1}
+  summary: Forwarding ruleset
+  components:
+    - {label: Forwarding ruleset, meter: Private Resolver DNS Forwarding Ruleset, quantity: 1, unit: count}
+  samples:
+    - {}
+
+microsoft.network/privateendpoints:
+  service: Private Link
+  query: {serviceName: Virtual Network, productName: Virtual Network Private Link, armRegionName: Global}
+  summary: Private endpoint
+  components:
+    - {label: Private endpoint, meter: Standard Private Endpoint, quantity: hours, unit: hour}
+  note: Data processed through the endpoint is usage-based.
+  samples:
+    - {}

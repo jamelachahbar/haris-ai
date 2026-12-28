@@ -1,0 +1,359 @@
+/* ══════════════════════════════════════════════════════════════
+   ThinkingSteps – Copilot Task Progress Styles
+   
+   Design system alignment:
+   - Primary blue:   #1a73e8 (matches ChatBubble, send button, input focus)
+   - Text primary:   #3c4043 (matches agent bubble text)
+   - Text secondary: #5f6368 (matches meta text)
+   - Text tertiary:  #9aa0a6 (matches placeholder text)
+   - Border:         #e8eaed (matches agent bubble border)
+   - Surface:        #f8f9fa (matches nav background)
+   - Radius:         18px bubbles, 12px cards, 8px inner elements
+   - Shadows:        0 2px 8px rgba(0,0,0,0.08) (matches agent bubble)
+   - Font:           Google Sans stack (matches ChatBubble)
+   - Transitions:    cubic-bezier(0.4, 0, 0.2, 1) (matches app transitions)
+   
+   Microsoft Copilot UX Guidance:
+   @see https://learn.microsoft.com/en-us/microsoft-cloud/dev/copilot/isv/ux-guidance
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Container ─────────────────────────────────────────────── */
+.ts-container {
+  position: relative;
+  border-radius: 12px;
+  width: min(900px, calc(100dvw - 48px));
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  margin: 6px 0;
+  background: #ffffff;
+  border: 1px solid #e8eaed;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  animation: tsSlideIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ts-container.ts-done {
+  border-color: #bbf7d0;
+  background: #fafffe;
+}
+
+@keyframes tsSlideIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Header ────────────────────────────────────────────────── */
+.ts-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+  padding: 2px 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  flex-wrap: wrap;
+  min-width: 0;
+  min-height: 18px;
+  box-sizing: border-box;
+}
+
+.ts-container {
+  border-radius: 6px;
+  letter-spacing: 0;
+  font-family: inherit;
+  box-shadow: none;
+}
+.ts-title { letter-spacing: 0; }
+.ts-group-status { min-width: 0; overflow-wrap: anywhere; font-size: 0.75rem; color: var(--colorNeutralForeground2, #5f6368); }
+.ts-header-status-icon { flex: 0 0 16px; color: var(--colorPaletteGreenForeground1, #107c10); }
+.ts-has-rejections .ts-header-status-icon { color: var(--colorNeutralForeground2, #5f6368); }
+.ts-has-errors .ts-header-status-icon { color: var(--colorPaletteRedForeground1, #b91c1c); }
+.ts-steps[hidden], .ts-activity-details[hidden] { display: none; }
+.ts-step-text { overflow-wrap: anywhere; }
+.ts-activity { min-width: 0; border-top: 1px solid var(--colorNeutralStroke2, #e8eaed); }
+.ts-activity-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--colorNeutralForeground1, #3c4043);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+.ts-activity-header:hover { background: var(--colorSubtleBackgroundHover, #f1f3f4); }
+.ts-activity-header:focus-visible { outline: 2px solid var(--colorStrokeFocus2, #1a73e8); outline-offset: 2px; }
+.ts-activity-header > svg { flex: 0 0 16px; }
+.ts-activity-name { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.ts-activity-source, .ts-activity-duration { color: var(--colorNeutralForeground2, #5f6368); }
+.ts-activity-source, .ts-activity-duration, .ts-counter { min-width: 0; overflow-wrap: anywhere; }
+.ts-activity-phase { color: var(--colorNeutralForeground2, #5f6368); }
+.ts-activity-completed .ts-activity-phase, .ts-activity-completed .ts-activity-icon { color: var(--colorPaletteGreenForeground1, #107c10); }
+.ts-activity-failed .ts-activity-phase, .ts-activity-failed .ts-activity-icon { color: var(--colorPaletteRedForeground1, #b91c1c); }
+.ts-activity-details { padding: 0 0 8px 22px; color: var(--colorNeutralForeground1, #3c4043); font-size: 0.75rem; overflow-wrap: anywhere; }
+.ts-activity-details dl { display: grid; grid-template-columns: minmax(0, 90px) minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+.ts-activity-details dt { color: var(--colorNeutralForeground2, #5f6368); }
+.ts-activity-details dd { margin: 0; min-width: 0; }
+.ts-activity-section { margin-top: 8px; }
+.ts-activity-section > span { font-weight: 600; }
+.ts-activity-section pre, .ts-activity-section p { margin: 4px 0 0; max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.ts-activity-payload { margin-top: 8px; min-width: 0; }
+.ts-activity-payload > summary { cursor: pointer; font-weight: 600; }
+.ts-activity-payload > pre { margin: 4px 0 0; max-height: 240px; max-width: 100%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.ts-activity-payload > summary:focus-visible, .ts-activity-payload > pre:focus-visible { outline: 2px solid var(--colorStrokeFocus2, #1a73e8); outline-offset: 2px; }
+.ts-payload-notice { margin: 4px 0; color: var(--colorNeutralForeground2, #5f6368); }
+[data-theme="dark"] .ts-payload-notice { color: var(--colorNeutralForeground2, #bdc1c6); }
+.ts-has-rejections.ts-done {
+  background: var(--colorNeutralBackground1, #fff);
+  border-color: var(--colorNeutralStroke2, #e8eaed);
+}
+.ts-has-rejections.ts-done .ts-title { color: var(--colorNeutralForeground1, #3c4043); }
+.ts-has-rejections.ts-done .ts-progress-fill { background: var(--colorNeutralForeground3, #5f6368); }
+[data-theme="dark"] .ts-activity-header,
+[data-theme="dark"] .ts-activity-details { color: var(--colorNeutralForeground1, #e8eaed); }
+[data-theme="dark"] .ts-group-status,
+[data-theme="dark"] .ts-activity-source,
+[data-theme="dark"] .ts-activity-phase,
+[data-theme="dark"] .ts-activity-duration,
+[data-theme="dark"] .ts-activity-details dt { color: var(--colorNeutralForeground2, #bdc1c6); }
+[data-theme="dark"] .ts-activity-header:hover { background: var(--colorSubtleBackgroundHover, #3c4043); }
+[data-theme="dark"] .ts-activity-completed .ts-activity-phase,
+[data-theme="dark"] .ts-activity-completed .ts-activity-icon { color: var(--colorPaletteGreenForeground1, #81c995); }
+[data-theme="dark"] .ts-activity-failed .ts-activity-phase,
+[data-theme="dark"] .ts-activity-failed .ts-activity-icon { color: var(--colorPaletteRedForeground1, #fca5a5); }
+[data-theme="dark"] .ts-header-status-icon { color: var(--colorPaletteGreenForeground1, #81c995); }
+[data-theme="dark"] .ts-has-rejections .ts-header-status-icon { color: var(--colorNeutralForeground2, #bdc1c6); }
+[data-theme="dark"] .ts-has-errors .ts-header-status-icon { color: var(--colorPaletteRedForeground1, #fca5a5); }
+@media (max-width: 480px) {
+  .ts-container { padding: 10px; }
+  .ts-activity-details { padding-left: 0; }
+  .ts-activity-header { column-gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts-container, .ts-step, .ts-header-dot { animation: none; }
+}
+.ts-header:focus-visible {
+  outline: 2px solid #1a73e8;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.ts-header-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1a73e8;
+  flex-shrink: 0;
+  animation: tsDotPulse 2s ease-in-out infinite;
+}
+@keyframes tsDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+.ts-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #3c4043;
+  letter-spacing: 0.01em;
+}
+.ts-done .ts-title {
+  color: #15803d;
+}
+.ts-counter {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: #9aa0a6;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.ts-chevron {
+  color: #9aa0a6;
+  transition: color 0.15s;
+  flex-shrink: 0;
+}
+.ts-header:hover .ts-chevron {
+  color: #5f6368;
+}
+
+/* ── Progress track ────────────────────────────────────────── */
+.ts-progress-track {
+  position: relative;
+  height: 3px;
+  border-radius: 2px;
+  background: #e8eaed;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.ts-progress-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: #1a73e8;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ts-done .ts-progress-fill {
+  background: #34a853;
+}
+
+/* ── Steps list ────────────────────────────────────────────── */
+.ts-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ── Individual step row ───────────────────────────────────── */
+.ts-step {
+  display: flex;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 8px;
+  transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: tsStepIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes tsStepIn {
+  from { opacity: 0; transform: translateX(-3px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.ts-step.ts-step-active {
+  background: rgba(26, 115, 232, 0.04);
+}
+
+/* ── Status icon circle ────────────────────────────────────── */
+.ts-status-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ts-status-icon.ts-step-completed {
+  background: #34a853;
+  box-shadow: 0 1px 3px rgba(52, 168, 83, 0.2);
+}
+.ts-status-icon.ts-step-active {
+  background: #1a73e8;
+  box-shadow: 0 1px 4px rgba(26, 115, 232, 0.25);
+}
+.ts-status-icon.ts-step-pending {
+  background: #f1f3f4;
+  border: 1.5px solid #dadce0;
+}
+
+/* ── SVG icon helpers ──────────────────────────────────────── */
+.ts-icon { color: white; }
+.ts-spinner { animation: tsSpin 0.75s linear infinite; }
+.ts-spinner-track { opacity: 0.25; }
+.ts-spinner-head { opacity: 0.85; }
+.ts-queue { color: #bdc1c6; }
+@keyframes tsSpin { to { transform: rotate(360deg); } }
+
+/* ── Step body text ────────────────────────────────────────── */
+.ts-step-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ts-step-text {
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: color 0.2s;
+}
+.ts-step-text.ts-step-completed { color: #3c4043; }
+.ts-step-text.ts-step-active    { color: #1a73e8; }
+.ts-step-text.ts-step-pending   { color: #9aa0a6; }
+
+.ts-processing {
+  font-size: 0.7rem;
+  color: #1a73e8;
+  font-weight: 400;
+  animation: tsPulse 1.8s ease-in-out infinite;
+  margin-top: 1px;
+}
+@keyframes tsPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Failures remain visually distinct in either theme, including collapsed history. */
+.ts-status-icon.ts-step-failed { background: #b91c1c; }
+.ts-step-text.ts-step-failed, .ts-failure-label { color: #b91c1c; }
+.ts-failure-label { font-size: 0.7rem; }
+.ts-container.ts-has-errors.ts-done {
+  background: #fff7f7;
+  border-color: #fecaca;
+}
+.ts-has-errors.ts-done .ts-title { color: #b91c1c; }
+.ts-has-errors.ts-done .ts-progress-fill { background: #b91c1c; }
+[data-theme="dark"] .ts-step-text.ts-step-failed,
+[data-theme="dark"] .ts-failure-label,
+[data-theme="dark"] .ts-has-errors.ts-done .ts-title { color: #fca5a5; }
+[data-theme="dark"] .ts-has-errors.ts-done .ts-progress-fill { background: #b91c1c; }
+[data-theme="dark"] .ts-container.ts-has-errors.ts-done {
+  background: #3b2527;
+  border-color: #914141;
+}
+
+/* ── Dark mode ─────────────────────────────────────────────── */
+[data-theme="dark"] {
+  .ts-container {
+    background: #292a2d;
+    border-color: #3c4043;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+  .ts-container.ts-done {
+    background: rgba(52, 168, 83, 0.06);
+    border-color: rgba(52, 168, 83, 0.2);
+  }
+  .ts-title { color: #e8eaed; }
+  .ts-done .ts-title { color: #81c995; }
+  .ts-counter { color: #9aa0a6; }
+  .ts-progress-track { background: #3c4043; }
+  .ts-progress-fill { background: #8ab4f8; }
+  .ts-done .ts-progress-fill { background: #81c995; }
+
+  .ts-header-dot { background: #8ab4f8; }
+
+  .ts-step.ts-step-active {
+    background: rgba(138, 180, 248, 0.06);
+  }
+  .ts-status-icon.ts-step-completed {
+    background: #34a853;
+  }
+  .ts-status-icon.ts-step-active {
+    background: #8ab4f8;
+    box-shadow: 0 1px 4px rgba(138, 180, 248, 0.2);
+  }
+  .ts-status-icon.ts-step-pending {
+    background: #3c4043;
+    border-color: #5f6368;
+  }
+  .ts-queue { color: #5f6368; }
+  .ts-step-text.ts-step-completed { color: #e8eaed; }
+  .ts-step-text.ts-step-active    { color: #8ab4f8; }
+  .ts-step-text.ts-step-pending   { color: #5f6368; }
+  .ts-processing { color: #8ab4f8; }
+  .ts-chevron { color: #5f6368; }
+  .ts-header:hover .ts-chevron { color: #9aa0a6; }
+
+}

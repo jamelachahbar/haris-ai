@@ -1,0 +1,59 @@
+.mcp-app-frame-container {
+  margin: 10px 0 4px;
+  border-radius: 12px;
+  border: 1px solid #e8eaed;
+  overflow: hidden;
+  animation: mcpFrameFadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mcp-app-frame-container.no-border {
+  border: none;
+  border-radius: 0;
+}
+
+@keyframes mcpFrameFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.mcp-app-frame-iframe {
+  width: 100%;
+  border: none;
+  display: block;
+}
+
+/* Skeleton loading state */
+.mcp-app-frame-skeleton {
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mcp-app-frame-skeleton-bar {
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e8eaed 25%, #f4f5f6 50%, #e8eaed 75%);
+  background-size: 200% 100%;
+  animation: mcpSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+.mcp-app-frame-skeleton-bar.short {
+  width: 60%;
+}
+
+@keyframes mcpSkeletonPulse {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Dark mode */
+[data-theme="dark"] .mcp-app-frame-container {
+  border-color: #3c4043;
+}
+
+[data-theme="dark"] .mcp-app-frame-skeleton-bar {
+  background: linear-gradient(90deg, #3c4043 25%, #4a4d51 50%, #3c4043 75%);
+  background-size: 200% 100%;
+  animation: mcpSkeletonPulse 1.4s ease-in-out infinite;
+}

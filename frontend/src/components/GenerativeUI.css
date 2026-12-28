@@ -1,0 +1,569 @@
+/* GenerativeUI - AG-UI Inspired Dynamic Component Styles */
+
+.gen-ui-card {
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 8px 0;
+  animation: genUiFadeIn 0.3s ease;
+  border: 1px solid #e5e7eb;
+  background: white;
+}
+
+@keyframes genUiFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gen-ui-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f3f4f6;
+  background: #fafbfc;
+}
+
+.gen-ui-card-icon {
+  font-size: 1rem;
+}
+
+.gen-ui-card-title {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: #111827;
+  flex: 1;
+}
+
+/* Progress Card */
+.gen-ui-progress-label {
+  font-size: 0.75rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.gen-ui-progress-bar {
+  height: 4px;
+  background: #e5e7eb;
+  overflow: hidden;
+}
+
+.gen-ui-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+.gen-ui-steps-list {
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gen-ui-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 0.82rem;
+  color: #374151;
+}
+
+.gen-ui-step-icon {
+  width: 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.gen-ui-step-complete {
+  color: #6b7280;
+}
+
+.gen-ui-step-complete .gen-ui-step-icon {
+  color: #22c55e;
+}
+
+.gen-ui-step-error .gen-ui-step-icon {
+  color: #ef4444;
+}
+
+.gen-ui-step-pending {
+  color: #9ca3af;
+}
+
+/* Data Card */
+.gen-ui-data-grid {
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.gen-ui-data-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gen-ui-data-label {
+  font-size: 0.72rem;
+  color: #6b7280;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.gen-ui-data-value {
+  font-size: 0.88rem;
+  color: #111827;
+  font-weight: 600;
+}
+
+/* Metric Card */
+.gen-ui-metric {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.gen-ui-metric-icon {
+  font-size: 2rem;
+}
+
+.gen-ui-metric-content {
+  flex: 1;
+}
+
+.gen-ui-metric-label {
+  font-size: 0.75rem;
+  color: #6b7280;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.gen-ui-metric-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.2;
+}
+
+.gen-ui-metric-change {
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.gen-ui-metric-change.positive {
+  color: #22c55e;
+}
+
+.gen-ui-metric-change.negative {
+  color: #ef4444;
+}
+
+/* Alert Card */
+.gen-ui-alert {
+  padding: 14px 16px;
+}
+
+.gen-ui-alert-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.gen-ui-alert-title {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.gen-ui-alert-message {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  padding-left: 28px;
+}
+
+.gen-ui-alert-info {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.gen-ui-alert-warning {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+
+.gen-ui-alert-error {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.gen-ui-alert-success {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+/* Comparison Card */
+.gen-ui-comparison-table {
+  padding: 0 16px 12px;
+}
+
+.gen-ui-comparison-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.gen-ui-comparison-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.84rem;
+}
+
+.gen-ui-comparison-row:last-child {
+  border-bottom: none;
+}
+
+.gen-ui-comparison-label {
+  color: #374151;
+  font-weight: 500;
+}
+
+.gen-ui-comparison-value {
+  color: #111827;
+  font-weight: 600;
+}
+
+/* Table Card */
+.gen-ui-table {
+  overflow: hidden;
+}
+
+.gen-ui-table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid #f3f4f6;
+  background: #fafbfc;
+}
+
+.gen-ui-table-row-count {
+  font-size: 0.72rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.gen-ui-table-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.gen-ui-table-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #374151;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.gen-ui-table-btn:hover {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+.gen-ui-table-btn:active {
+  background: #e5e7eb;
+}
+
+.gen-ui-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gen-ui-table-scroll::-webkit-scrollbar {
+  height: 5px;
+}
+
+.gen-ui-table-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.gen-ui-table-scroll::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
+}
+
+.gen-ui-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+.gen-ui-table-el {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.gen-ui-table-el thead {
+  background: #fafbfc;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.gen-ui-table-el th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  vertical-align: bottom;
+}
+
+/* Full values always visible: long text wraps at natural break points, short values and numbers stay on one line. */
+.gen-ui-table-el td {
+  padding: 9px 14px;
+  color: #374151;
+  border-bottom: 1px solid #f3f4f6;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.gen-ui-table-el .gen-ui-compact {
+  white-space: nowrap;
+}
+
+.gen-ui-table-el .gen-ui-num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.gen-ui-table-el tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.gen-ui-table-el tbody tr:nth-child(even) {
+  background: #f9fafb;
+}
+
+.gen-ui-table-el tbody tr:hover {
+  background: rgba(26, 115, 232, 0.04);
+  transition: background 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gen-ui-table-el td strong {
+  font-weight: 600;
+  color: #111827;
+}
+
+.gen-ui-table-code {
+  font-size: 0.75rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #f1f3f4;
+  border: 1px solid #e8eaed;
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+}
+
+/* Dark mode */
+[data-theme="dark"] {
+  .gen-ui-card {
+    background: #1f2937;
+    border-color: #374151;
+  }
+
+  .gen-ui-card-header {
+    background: #111827;
+    border-color: #374151;
+  }
+
+  .gen-ui-card-title {
+    color: #f3f4f6;
+  }
+
+  .gen-ui-step {
+    color: #d1d5db;
+  }
+
+  .gen-ui-data-value {
+    color: #f3f4f6;
+  }
+
+  .gen-ui-metric-value {
+    color: #f3f4f6;
+  }
+
+  .gen-ui-comparison-label {
+    color: #d1d5db;
+  }
+
+  .gen-ui-comparison-value {
+    color: #f3f4f6;
+  }
+
+  .gen-ui-comparison-header {
+    border-color: #374151;
+  }
+
+  .gen-ui-comparison-row {
+    border-color: #374151;
+  }
+
+  .gen-ui-alert-info {
+    background: rgba(59, 130, 246, 0.1);
+    border-color: rgba(96, 165, 250, 0.3);
+  }
+
+  .gen-ui-alert-warning {
+    background: rgba(251, 191, 36, 0.1);
+    border-color: rgba(252, 211, 77, 0.3);
+  }
+
+  .gen-ui-alert-error {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(252, 165, 165, 0.3);
+  }
+
+  .gen-ui-alert-success {
+    background: rgba(34, 197, 94, 0.1);
+    border-color: rgba(134, 239, 172, 0.3);
+  }
+
+  .gen-ui-table-el thead {
+    background: #111827;
+    border-color: #374151;
+  }
+
+  .gen-ui-table-toolbar {
+    background: #111827;
+    border-color: #374151;
+  }
+
+  .gen-ui-table-row-count {
+    color: #9ca3af;
+  }
+
+  .gen-ui-table-btn {
+    color: #d1d5db;
+    background: #1f2937;
+    border-color: #374151;
+  }
+
+  .gen-ui-table-btn:hover {
+    background: #374151;
+    border-color: #4b5563;
+  }
+
+  .gen-ui-table-btn:active {
+    background: #4b5563;
+  }
+
+  .gen-ui-table-el th {
+    color: #9ca3af;
+  }
+
+  .gen-ui-table-el td {
+    color: #d1d5db;
+    border-color: #374151;
+  }
+
+  .gen-ui-table-el tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .gen-ui-table-el tbody tr:hover {
+    background: rgba(138, 180, 248, 0.06);
+  }
+
+  .gen-ui-table-el td strong {
+    color: #f3f4f6;
+  }
+
+  .gen-ui-table-code {
+    background: #374151;
+    color: #d1d5db;
+    border-color: #4b5563;
+  }
+
+  .gen-ui-table-scroll::-webkit-scrollbar-thumb {
+    background: #4b5563;
+  }
+
+  .gen-ui-table-scroll::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
+  }
+}
+
+/* ── Pending / skeleton placeholder (in-flight UI block) ─────────────── */
+.gen-ui-pending {
+  border: 1px dashed rgba(148, 163, 184, 0.45);
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.06) 0%,
+    rgba(148, 163, 184, 0.14) 50%,
+    rgba(148, 163, 184, 0.06) 100%
+  );
+  background-size: 200% 100%;
+  animation: gen-ui-pending-shimmer 1.4s ease-in-out infinite;
+}
+.gen-ui-pending .gen-ui-card-header { gap: 6px; }
+.gen-ui-pending-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.55);
+  animation: gen-ui-pending-bounce 1s ease-in-out infinite;
+}
+.gen-ui-pending-dot:nth-child(3) { animation-delay: 0.15s; }
+.gen-ui-pending-dot:nth-child(4) { animation-delay: 0.3s; }
+.gen-ui-pending-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.gen-ui-pending-tile {
+  height: 64px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.18);
+}
+@keyframes gen-ui-pending-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@keyframes gen-ui-pending-bounce {
+  0%, 80%, 100% { transform: translateY(0);    opacity: 0.5; }
+  40%           { transform: translateY(-3px); opacity: 1;   }
+}
+@media (max-width: 480px) {
+  .gen-ui-pending-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

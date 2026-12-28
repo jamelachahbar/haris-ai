@@ -1,0 +1,186 @@
+# Wave 3: compute, integration and AI platform services. Meter names from the live Retail Prices API.
+# AKS, VM scale sets and Functions/Logic Apps plans are priced in pricers.py (they reuse the VM and plan pricers).
+
+microsoft.apimanagement/service:
+  service: API Management
+  query: {serviceName: API Management}
+  vars:
+    sku: p('sku.name', 'Developer')
+    units: num(p('sku.capacity', 1), 1)
+    v2: has(sku, 'v2')
+    tier: "re(sku, '^([A-Za-z]+)V2$', 1) + ' v2' if v2 else sku"
+    regions: count('properties.additionalLocations')
+  summary: "{sku} · {units} unit{'s' if units != 1 else ''}{' · ' + str(regions) + ' extra regions' if regions > 0 else ''}"
+  variants:
+    - when: lower(sku) == 'consumption'
+      components:
+        - {label: Calls, meter: Consumption Calls, usage: calls_per_month, unit: count}
+      note: The first million calls each month are free.
+    - components:
+        - {label: "{tier} units ({units})", meter: "{tier} Unit", quantity: units * hours, unit: hour}
+        - label: Additional-region units
+          when: regions > 0
+          meter: "{tier} Unit"
+          usage: additional_region_units
+          quantity: hours
+          unit: hour
+  samples:
+    - sku: {name: Standard, capacity: 1}
+    - sku: {name: StandardV2, capacity: 1}
+    - sku: {name: Developer, capacity: 1}
+
+microsoft.containerinstance/containergroups:
+  service: Container Instances
+  query: {serviceName: Container Instances}
+  vars:
+    cpu: sumof('properties.containers', 'properties.resources.requests.cpu')
+    mem: sumof('properties.containers', 'properties.resources.requests.memoryInGB')
+    windows: lower(p('properties.osType', 'Linux')) == 'windows'
+    spot: lower(p('properties.priority', 'Regular')) == 'spot'
+    tier: "'Standard Spot' if spot else (p('properties.sku', 'Standard') if lower(p('properties.sku', 'Standard')) != 'confidential' else 'Confidential containers ACI')"
+    always: lower(p('properties.restartPolicy', 'Always')) == 'always'
+  summary: "{cpu} vCPU · {mem} GB · {'Windows' if windows else 'Linux'}{' · spot' if spot else ''}"
+  unknown_when:
+    - if: cpu == 0
+      note: Container CPU requests unresolved
+  variants:
+    - when: always
+      note: "Runs continuously (restartPolicy Always).{' Windows software duration is billed per vCPU-second.' if windows else ''}"
+      components:
+        - {label: "vCPU ({cpu})", meter: "{tier} vCPU Duration", quantity: cpu * hours, unit: hour}
+        - {label: "Memory ({mem} GB)", meter: "{tier} Memory Duration", quantity: mem * hours, unit: hour}
+    - note: Runs on demand; set hours_per_month for the time it runs.
+      components:
+        - {label: "vCPU ({cpu})", meter: "{tier} vCPU Duration", usage: hours_per_month, quantity: cpu, unit: hour}
+        - {label: "Memory ({mem} GB)", meter: "{tier} Memory Duration", usage: hours_per_month, quantity: mem, unit: hour}
+  samples:
+    - properties: {osType: Linux, restartPolicy: Always,
+                   containers: [{name: app, properties: {resources: {requests: {cpu: 1, memoryInGB: 1.5}}}}]}
+
+microsoft.search/searchservices:
+  service: AI Search
+  query: {serviceName: Azure Cognitive Search}
+  vars:
+    sku: lower(p('sku.name', 'basic'))
+    replicas: num(p('properties.replicaCount', 1), 1)
+    partitions: num(p('properties.partitionCount', 1), 1)
+    units: replicas * partitions
+    tierword: "'Basic' if sku == 'basic' else ('Standard S1' if sku == 'standard' else ('Standard S2' if sku == 'standard2' else ('Standard S3' if sku in ['standard3'] else ('Storage Optimized L1' if sku == 'storage_optimized_l1' else ('Storage Optimized L2' if sku == 'storage_optimized_l2' else '')))))"
+    semantic: lower(p('properties.semanticSearch', 'disabled'))
+  summary: "{tierword or sku} · {replicas} replica{'s' if replicas != 1 else ''} × {partitions} partition{'s' if partitions != 1 else ''}"
+  free_when: sku == 'free'
+  free_note: Free tier
+  unknown_when:
+    - if: tierword == ''
+      note: "Search SKU {sku} is not priced yet"
+  components:
+    - {label: "Search units ({units})", meter: "{tierword} Unit", quantity: units * hours, unit: hour}
+  note: "{'Semantic ranker queries above the free 1,000 per month are usage-based.' if semantic == 'standard' else ''}"
+  samples:
+    - sku: {name: standard}
+      properties: {replicaCount: 2, partitionCount: 1}
+    - sku: {name: basic}
+
+microsoft.signalrservice/signalr:
+  service: SignalR
+  query: {serviceName: SignalR}
+  vars:
+    sku: p('sku.name', 'Standard_S1')
+    tier: before(sku, '_')
+    units: num(p('sku.capacity', 1), 1)
+  summary: "{sku} · {units} unit{'s' if units != 1 else ''}"
+  free_when: lower(tier) == 'free'
+  free_note: Free tier
+  components:
+    - {label: "{tier} units ({units})", meter: "{tier} Unit", quantity: units * days, unit: day}
+    - {label: Messages above the included quota, meter: "{tier} Message", usage: extra_messages_per_month, unit: count}
+  samples:
+    - sku: {name: Standard_S1, capacity: 2}
+
+microsoft.signalrservice/webpubsub:
+  service: Web PubSub
+  query: {serviceName: Web PubSub}
+  vars:
+    sku: p('sku.name', 'Standard_S1')
+    tier: before(sku, '_')
+    units: num(p('sku.capacity', 1), 1)
+  summary: "{sku} · {units} unit{'s' if units != 1 else ''}"
+  free_when: lower(tier) == 'free'
+  free_note: Free tier
+  components:
+    - {label: "{tier} units ({units})", meter: "{tier} Unit", quantity: units * days, unit: day}
+    - {label: Messages above the included quota, meter: "{tier} Message", usage: extra_messages_per_month, unit: count}
+  samples:
+    - sku: {name: Standard_S1, capacity: 1}
+
+microsoft.appconfiguration/configurationstores:
+  service: App Configuration
+  query: {serviceName: App Configuration}
+  vars:
+    tier: p('sku.name', 'Standard')
+  summary: "{tier}"
+  free_when: lower(tier) == 'free'
+  free_note: Free tier
+  components:
+    - label: "{tier} store"
+      meter: "{'Premium' if lower(tier) == 'premium' else ('Developer' if lower(tier) == 'developer' else 'Standard')} Instance"
+      quantity: days
+      unit: day
+    - label: Operations above the included daily quota
+      meter: "{'Premium' if lower(tier) == 'premium' else ('Developer' if lower(tier) == 'developer' else 'Standard')} Overage Operations"
+      usage: overage_operations_per_month
+      unit: count
+  samples:
+    - sku: {name: standard}
+
+microsoft.appconfiguration/configurationstores/replicas:
+  service: App Configuration
+  query: {serviceName: App Configuration}
+  vars:
+    tier: lower(p('sku.name', 'standard'))
+  summary: Replica
+  components:
+    - label: Replica
+      meter: "{'Premium' if tier == 'premium' else 'Standard'} Replica Instance"
+      quantity: days
+      unit: day
+  note: Replicas inherit the store's tier; Standard assumed unless the replica says otherwise.
+  samples:
+    - {}
+
+microsoft.logic/integrationaccounts:
+  service: Logic Apps
+  query: {serviceName: Logic Apps, productName: Logic Apps Integration Account}
+  vars:
+    tier: p('sku.name', 'Basic')
+  summary: "{tier} integration account"
+  free_when: lower(tier) == 'free'
+  free_note: Free tier
+  components:
+    - {label: "{tier} integration account", meter: "{tier} Unit", quantity: month, unit: month}
+  samples:
+    - sku: {name: Basic}
+
+microsoft.logic/workflows:
+  service: Logic Apps
+  query: {serviceName: Logic Apps}
+  summary: Consumption workflow
+  components:
+    - {label: Standard connector actions, meter: {productName: Logic Apps, meterName: Consumption Standard Connector Actions}, usage: standard_actions_per_month, unit: count}
+    - {label: Enterprise connector actions, meter: {productName: Logic Apps, meterName: Consumption Enterprise Connector Actions}, usage: enterprise_actions_per_month, unit: count}
+  note: Built-in actions are free within the monthly grant.
+  samples:
+    - usage: {standard_actions_per_month: 100000}
+
+microsoft.notificationhubs/namespaces:
+  service: Notification Hubs
+  query: {serviceName: Notification Hubs}
+  vars:
+    tier: p('sku.name', 'Free')
+  summary: "{tier}"
+  free_when: lower(tier) == 'free'
+  free_note: Free tier
+  components:
+    - {label: "{tier} namespace", meter: "{tier} Unit", quantity: month, unit: month}
+  samples:
+    - sku: {name: Standard}

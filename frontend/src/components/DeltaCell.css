@@ -1,0 +1,44 @@
+/* DeltaCell — sign-coloured delta amount with optional percentage. */
+.jzy-delta-cell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.jzy-delta-cell .jzy-delta-arrow {
+  font-size: 0.95em;
+  line-height: 1;
+}
+
+.jzy-delta-cell .jzy-delta-pct {
+  font-weight: 500;
+  opacity: 0.85;
+  font-size: 0.9em;
+}
+
+.jzy-delta-cell.jzy-delta-up {
+  color: #b91c1c; /* overspend (positive delta) → red */
+}
+
+.jzy-delta-cell.jzy-delta-down {
+  color: #0e7c3a; /* savings (negative delta) → green */
+}
+
+.jzy-delta-cell.jzy-delta-flat {
+  color: #4b5563;
+}
+
+[data-theme="dark"] .jzy-delta-cell.jzy-delta-up {
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .jzy-delta-cell.jzy-delta-down {
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .jzy-delta-cell.jzy-delta-flat {
+  color: #cbd5e1;
+}

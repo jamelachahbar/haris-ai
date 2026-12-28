@@ -1,0 +1,45 @@
+name: "Preflight: PR cost review"
+
+# Prices every PR that touches infra/ with Haris Preflight
+# (https://github.com/jamelachahbar/haris-preflight). Policy: infra/cost-policy.yml.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, closed]
+    paths:
+      - "infra/**"
+      - ".github/workflows/preflight-pr.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  checks: write
+  id-token: write   # GitHub OIDC token for the Haris hub (no secret)
+
+concurrency:
+  # Label events other than the approval label skip the job; give them their own group so
+  # they never cancel a real run (for example the cost-fix label on a scan's fix PR).
+  group: >-
+    ${{ (github.event.action == 'labeled' || github.event.action == 'unlabeled') &&
+        github.event.label.name != 'cost-approved' && format('preflight-skip-{0}', github.run_id) ||
+        format('preflight-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    # Off until the haris-preflight Action is public: set the PREFLIGHT_WORKFLOWS repository variable to "on".
+    # Label events only matter for the approval label; a closed PR only matters to record a
+    # merge in Haris.
+    if: >-
+      vars.PREFLIGHT_WORKFLOWS == 'on' &&
+      (github.event.action != 'closed' || vars.HARIS_URL != '') &&
+      (github.event.action != 'labeled' && github.event.action != 'unlabeled' ||
+       github.event.label.name == 'cost-approved')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: jamelachahbar/haris-preflight@v1
+        with:
+          policy: infra/cost-policy.yml
+          # Tier 2 context and the Preflight panel once Haris is deployed with PREFLIGHT_MODE on;
+          # empty until the HARIS_URL repository variable is set.
+          haris-url: ${{ vars.HARIS_URL }}

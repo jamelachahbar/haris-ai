@@ -1,0 +1,126 @@
+/* QuickSuggestions - AG-UI Inspired Suggestion Chips Styles */
+
+.quick-suggestions {
+  padding: 8px 0;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.suggestion-category {
+  margin-bottom: 8px;
+}
+
+.suggestion-category-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+  padding-left: 4px;
+}
+
+.suggestion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.suggestion-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  font-size: 0.8rem;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggestion-chip:hover {
+  background: #e5edff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+}
+
+.suggestion-chip:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.chip-icon {
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggestion-more,
+.suggestion-less {
+  background: transparent;
+  border-style: dashed;
+  color: #6b7280;
+  font-style: italic;
+}
+
+.suggestion-more:hover,
+.suggestion-less:hover {
+  background: #f9fafb;
+  color: #374151;
+}
+
+/* Compact mode */
+.quick-suggestions.compact .suggestion-chips {
+  gap: 4px;
+}
+
+.quick-suggestions.compact .suggestion-chip {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+
+/* Dark mode support */
+[data-theme="dark"] {
+  .suggestion-chip {
+    background: #1f2937;
+    border-color: #374151;
+    color: #d1d5db;
+  }
+
+  .suggestion-chip:hover {
+    background: #1e3a5f;
+    border-color: #60a5fa;
+    color: #93c5fd;
+  }
+
+  .suggestion-category-label {
+    color: #9ca3af;
+  }
+
+  .suggestion-more,
+  .suggestion-less {
+    color: #9ca3af;
+  }
+
+  .suggestion-more:hover,
+  .suggestion-less:hover {
+    background: #1f2937;
+    color: #d1d5db;
+  }
+}

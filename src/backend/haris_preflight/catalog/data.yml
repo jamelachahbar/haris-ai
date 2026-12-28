@@ -1,0 +1,384 @@
+# Wave 2: data services. Meter names from the live Retail Prices API.
+
+microsoft.sql/servers/databases:
+  service: Azure SQL Database
+  query: {serviceName: SQL Database}
+  vars:
+    sku: p('sku.name', '')
+    tier: lower(p('sku.tier', ''))
+    family: p('sku.family', 'Gen5')
+    pooled: p('properties.elasticPoolId', none) is not none or lower(sku) == 'elasticpool'
+    serverless: has(sku, '_s_')
+    vcores: num(p('sku.capacity', none), num(re(sku, '_([0-9]+)$', 1), 0))
+    gb: num(p('properties.maxSizeBytes', 34359738368), 34359738368) / 1073741824
+    ahb: lower(p('properties.licenseType', 'LicenseIncluded')) == 'baseprice'
+    tierword: "'Business Critical' if tier == 'businesscritical' else 'General Purpose'"
+    autopause: num(p('properties.autoPauseDelay', 60), 60)
+    minv: num(p('properties.minCapacity', 0.5), 0.5)
+  summary: "{sku}{' · ' + str(vcores) + ' vCores' if vcores > 0 and tier in ['generalpurpose', 'businesscritical'] else ''}"
+  free_when: lower(name) == 'master' or has(name, '/master') or lower(sku) == 'free'
+  free_note: No charge (system database or free offer)
+  variants:
+    - when: pooled
+      free: Billed on its elastic pool
+    - when: tier in ['basic', 'standard', 'premium']
+      query: {serviceName: SQL Database, productName: "SQL Database Single {p('sku.tier')}"}
+      components:
+        - label: "{sku} DTUs"
+          meter: {skuName: "{'B' if tier == 'basic' else sku}"}
+          quantity: days
+          unit: day
+      note: DTU price includes the included storage.
+    - when: serverless
+      note: "{'Never pauses: billed at least the minimum vCores around the clock.' if autopause == -1 else 'Auto-pauses: compute is usage-based; set vcore_hours for the monthly vCore-hours.'}"
+      components:
+        - label: "Minimum {minv} vCores (no auto-pause)"
+          when: autopause == -1
+          query: {serviceName: SQL Database, productName: SQL Database General Purpose - Serverless - Compute Gen5}
+          meter: {skuName: 1 vCore, meterName: vCore}
+          quantity: minv * hours
+          unit: hour
+        - label: vCore-hours used
+          when: autopause != -1
+          query: {serviceName: SQL Database, productName: SQL Database General Purpose - Serverless - Compute Gen5}
+          meter: {skuName: 1 vCore, meterName: vCore}
+          usage: vcore_hours
+          unit: hour
+        - label: "Storage ({gb} GB max size)"
+          query: {serviceName: SQL Database, productName: SQL Database Single/Elastic Pool General Purpose - Storage}
+          meter: General Purpose Data Stored
+          quantity: gb
+          unit: gb
+    - when: tier in ['generalpurpose', 'businesscritical'] and lower(family) == 'gen5'
+      note: "{'Azure Hybrid Benefit: SQL licence excluded.' if ahb else 'Licence included; Azure Hybrid Benefit (licenseType BasePrice) removes the licence line.'}"
+      components:
+        - label: "Compute ({vcores} vCores)"
+          query: {serviceName: SQL Database, productName: "SQL Database Single/Elastic Pool {tierword} - Compute Gen5"}
+          meter: {skuName: 1 vCore, meterName: vCore}
+          quantity: vcores * hours
+          unit: hour
+        - label: SQL licence
+          when: not ahb
+          query: {serviceName: SQL Database, productName: "SQL Database Single/Elastic Pool {tierword} - SQL License", armRegionName: Global}
+          meter: vCore
+          quantity: vcores * hours
+          unit: hour
+        - label: "Storage ({gb} GB max size)"
+          query: {serviceName: SQL Database, productName: "SQL Database Single/Elastic Pool {tierword} - Storage"}
+          meter: "{tierword} Data Stored"
+          quantity: gb
+          unit: gb
+    - unknown: "{p('sku.tier', sku)} databases are not priced yet"
+  samples:
+    - sku: {name: S1, tier: Standard}
+    - sku: {name: GP_Gen5_2, tier: GeneralPurpose, family: Gen5, capacity: 2}
+      properties: {maxSizeBytes: 34359738368}
+    - sku: {name: BC_Gen5_4, tier: BusinessCritical, family: Gen5, capacity: 4}
+      properties: {licenseType: BasePrice}
+    - sku: {name: GP_S_Gen5_2, tier: GeneralPurpose, family: Gen5, capacity: 2}
+      properties: {autoPauseDelay: -1, minCapacity: 1}
+
+microsoft.sql/servers/elasticpools:
+  service: Azure SQL Database
+  query: {serviceName: SQL Database}
+  vars:
+    sku: p('sku.name', '')
+    tier: lower(p('sku.tier', ''))
+    capacity: num(p('sku.capacity', none), 0)
+    gb: num(p('properties.maxSizeBytes', 0), 0) / 1073741824
+    ahb: lower(p('properties.licenseType', 'LicenseIncluded')) == 'baseprice'
+    tierword: "'Business Critical' if tier == 'businesscritical' else 'General Purpose'"
+  summary: "{sku} · {capacity} {'eDTUs' if tier in ['basic', 'standard', 'premium'] else 'vCores'}"
+  variants:
+    - when: tier in ['basic', 'standard', 'premium']
+      query: {serviceName: SQL Database, productName: "SQL Database Elastic Pool - {p('sku.tier')}"}
+      components:
+        - label: "{capacity} eDTU pool"
+          meter: {skuName: "{capacity} DTU Pack", meterName: eDTUs}
+          quantity: days
+          unit: day
+    - when: tier in ['generalpurpose', 'businesscritical']
+      components:
+        - label: "Compute ({capacity} vCores)"
+          query: {serviceName: SQL Database, productName: "SQL Database Single/Elastic Pool {tierword} - Compute Gen5"}
+          meter: {skuName: 1 vCore, meterName: vCore}
+          quantity: capacity * hours
+          unit: hour
+        - label: SQL licence
+          when: not ahb
+          query: {serviceName: SQL Database, productName: "SQL Database Single/Elastic Pool {tierword} - SQL License", armRegionName: Global}
+          meter: vCore
+          quantity: capacity * hours
+          unit: hour
+        - label: "Storage ({gb} GB)"
+          when: gb > 0
+          query: {serviceName: SQL Database, productName: "SQL Database Single/Elastic Pool {tierword} - Storage"}
+          meter: "{tierword} Data Stored"
+          quantity: gb
+          unit: gb
+    - unknown: "{p('sku.tier', sku)} elastic pools are not priced yet"
+  samples:
+    - sku: {name: StandardPool, tier: Standard, capacity: 100}
+    - sku: {name: GP_Gen5, tier: GeneralPurpose, family: Gen5, capacity: 4}
+      properties: {maxSizeBytes: 107374182400}
+
+microsoft.sql/managedinstances:
+  service: SQL Managed Instance
+  query: {serviceName: SQL Managed Instance}
+  vars:
+    tier: lower(p('sku.tier', 'GeneralPurpose'))
+    family: lower(p('sku.family', 'Gen5'))
+    vcores: num(p('properties.vCores', none), 0)
+    storage: num(p('properties.storageSizeInGB', 32), 32)
+    ahb: lower(p('properties.licenseType', 'LicenseIncluded')) == 'baseprice'
+    tierword: "'Business Critical' if tier == 'businesscritical' else 'General Purpose'"
+  summary: "{tierword} · {vcores} vCores · {storage} GB"
+  unknown_when:
+    - if: vcores == 0
+      note: vCore count unresolved
+    - if: family != 'gen5'
+      note: Premium-series hardware is not priced yet
+  components:
+    - label: "Compute ({vcores} vCores)"
+      query: {serviceName: SQL Managed Instance, productName: "SQL Managed Instance {tierword} - Compute Gen5"}
+      meter: {skuName: 1 vCore, meterName: vCore}
+      quantity: vcores * hours
+      unit: hour
+    - label: SQL licence
+      when: not ahb
+      query: {serviceName: SQL Managed Instance, productName: "SQL Managed Instance {tierword} - SQL License", armRegionName: Global}
+      meter: vCore
+      quantity: vcores * hours
+      unit: hour
+    - label: "Storage above 32 GB ({storage - 32} GB)"
+      when: storage > 32
+      query: {serviceName: SQL Managed Instance, productName: "SQL Managed Instance {tierword} - Storage"}
+      meter: "{tierword} Data Stored"
+      quantity: storage - 32
+      unit: gb
+  note: "{'Azure Hybrid Benefit: SQL licence excluded.' if ahb else 'Licence included; Azure Hybrid Benefit removes the licence line.'}"
+  samples:
+    - sku: {name: GP_Gen5, tier: GeneralPurpose, family: Gen5}
+      properties: {vCores: 8, storageSizeInGB: 256}
+
+microsoft.dbforpostgresql/flexibleservers:
+  service: PostgreSQL Flexible Server
+  query: {serviceName: Azure Database for PostgreSQL}
+  vars:
+    sku: p('sku.name', '')
+    tier: lower(p('sku.tier', ''))
+    burstable: tier == 'burstable'
+    series: re(sku, '^Standard_([A-Z])[0-9]+([a-z]*)_(v[0-9])$', 1) + re(sku, '^Standard_([A-Z])[0-9]+([a-z]*)_(v[0-9])$', 2) + re(sku, '^Standard_([A-Z])[0-9]+([a-z]*)_(v[0-9])$', 3) if re(sku, '^Standard_([A-Z])[0-9]+([a-z]*)_(v[0-9])$') else ''
+    vcores: num(re(sku, '^Standard_[A-Z]([0-9]+)', 1), 0)
+    tierword: "'Memory Optimized' if tier == 'memoryoptimized' else 'General Purpose'"
+    storage: num(p('properties.storage.storageSizeGB', 32), 32)
+    ha: lower(p('properties.highAvailability.mode', 'Disabled')) in ['zoneredundant', 'samezone']
+    copies: 2 if ha else 1
+  summary: "{sku} · {storage} GB{' · HA' if ha else ''}"
+  unknown_when:
+    - if: sku == ''
+      note: Server SKU unresolved
+  components:
+    - label: "{sku}{' × 2 (high availability)' if ha else ''}"
+      when: burstable
+      meter: {contains: [burstable bs series compute], skuName: "{after(sku, 'Standard_')}"}
+      quantity: copies * hours
+      unit: hour
+    - label: "Compute ({vcores} vCores{' × 2, high availability' if ha else ''})"
+      when: not burstable
+      meter: {contains: ["{lower(tierword)}", " {lower(series)} ", comp], exclude: [cosmos, confidential], skuName: 1 vCore}
+      quantity: copies * vcores * hours
+      unit: hour
+    - label: "Storage ({storage} GB{' × 2' if ha else ''})"
+      meter: {productName: Azure Database for PostgreSQL Flex Server Storage, meterName: Storage Data Stored}
+      quantity: copies * storage
+      unit: gb
+  note: Backup storage beyond the provisioned size is usage-based.
+  samples:
+    - sku: {name: Standard_D2ds_v5, tier: GeneralPurpose}
+      properties: {storage: {storageSizeGB: 128}}
+    - sku: {name: Standard_B1ms, tier: Burstable}
+      properties: {storage: {storageSizeGB: 32}}
+    - sku: {name: Standard_D4ds_v5, tier: GeneralPurpose}
+      properties: {storage: {storageSizeGB: 256}, highAvailability: {mode: ZoneRedundant}}
+
+microsoft.dbformysql/flexibleservers:
+  service: MySQL Flexible Server
+  query: {serviceName: Azure Database for MySQL}
+  vars:
+    sku: p('sku.name', '')
+    tier: lower(p('sku.tier', ''))
+    burstable: tier == 'burstable'
+    series: re(sku, '^Standard_([A-Z])[0-9]+([a-z]*)_(v[0-9])$', 1) + re(sku, '^Standard_([A-Z])[0-9]+([a-z]*)_(v[0-9])$', 2) + re(sku, '^Standard_([A-Z])[0-9]+([a-z]*)_(v[0-9])$', 3) if re(sku, '^Standard_([A-Z])[0-9]+([a-z]*)_(v[0-9])$') else ''
+    vcores: num(re(sku, '^Standard_[A-Z]([0-9]+)', 1), 0)
+    tierword: "'Memory Optimized' if tier in ['memoryoptimized', 'businesscritical'] else 'General Purpose'"
+    storage: num(p('properties.storage.storageSizeGB', 20), 20)
+    ha: lower(p('properties.highAvailability.mode', 'Disabled')) in ['zoneredundant', 'samezone']
+    copies: 2 if ha else 1
+  summary: "{sku} · {storage} GB{' · HA' if ha else ''}"
+  unknown_when:
+    - if: sku == ''
+      note: Server SKU unresolved
+  components:
+    - label: "{sku}{' × 2 (high availability)' if ha else ''}"
+      when: burstable
+      meter: {contains: [flexible server burstable bs series compute], meterName: "{upper(after(sku, 'Standard_'))}"}
+      quantity: copies * hours
+      unit: hour
+    - label: "Compute ({vcores} vCores{' × 2, high availability' if ha else ''})"
+      when: not burstable
+      meter: {contains: [flexible server, "{lower(tierword)} {lower(series)} series compute"], skuName: 1 vCore}
+      quantity: copies * vcores * hours
+      unit: hour
+    - label: "Storage ({storage} GB)"
+      meter: {productName: Azure Database for MySQL Flexible Server Storage, meterName: Storage Data Stored}
+      quantity: storage
+      unit: gb
+  note: Paid IOPS and backup beyond the provisioned size are usage-based.
+  samples:
+    - sku: {name: Standard_D2ds_v5, tier: GeneralPurpose}
+      properties: {storage: {storageSizeGB: 64}}
+    - sku: {name: Standard_B1ms, tier: Burstable}
+
+microsoft.cache/redis:
+  service: Azure Cache for Redis
+  query: {serviceName: Redis Cache}
+  vars:
+    tier: p('properties.sku.name', '')
+    size: upper(p('properties.sku.family', 'C')) + str(num(p('properties.sku.capacity', 0), 0))
+    shards: max(num(p('properties.shardCount', 1), 1), 1)
+    replicas: max(num(p('properties.replicasPerPrimary', 1), 1), 1)
+  summary: "{tier} {size}{' · ' + str(shards) + ' shards' if shards > 1 else ''}"
+  unknown_when:
+    - if: tier == ''
+      note: Cache SKU unresolved
+  components:
+    - label: "{size} cache{' × ' + str(shards) + ' shards' if shards > 1 else ''}"
+      meter: {productName: "Azure Redis Cache {tier}", meterName: "{size} Cache"}
+      quantity: shards * hours
+      unit: hour
+    - label: Extra replicas ({replicas - 1} per shard)
+      when: lower(tier) == 'premium' and replicas > 1
+      meter: {productName: Azure Redis Cache Premium, meterName: "{size} Cache Instance"}
+      quantity: (replicas - 1) * shards * hours
+      unit: hour
+  samples:
+    - properties: {sku: {name: Standard, family: C, capacity: 1}}
+    - properties: {sku: {name: Premium, family: P, capacity: 1}, shardCount: 2}
+
+microsoft.servicebus/namespaces:
+  service: Service Bus
+  query: {serviceName: Service Bus}
+  vars:
+    tier: p('sku.name', 'Standard')
+    units: num(p('sku.capacity', 1), 1)
+  summary: "{tier}{' · ' + str(units) + ' messaging units' if lower(tier) == 'premium' else ''}"
+  variants:
+    - when: lower(tier) == 'premium'
+      components:
+        - {label: "Messaging units ({units})", meter: Premium Messaging Unit, quantity: units * hours, unit: hour}
+    - when: lower(tier) == 'standard'
+      components:
+        - {label: Standard base charge, meter: {meterName: Standard Base Unit, unitOfMeasure: 1/Month}, quantity: month, unit: month}
+      note: Operations beyond the included 13M per month are usage-based.
+    - components:
+        - {label: Messaging operations, meter: Basic Messaging Operations, usage: operations_per_month, unit: count}
+  samples:
+    - sku: {name: Standard}
+    - sku: {name: Premium, capacity: 2}
+
+microsoft.eventhub/namespaces:
+  service: Event Hubs
+  query: {serviceName: Event Hubs}
+  vars:
+    tier: p('sku.name', 'Standard')
+    units: num(p('sku.capacity', 1), 1)
+  summary: "{tier} · {units} {'processing' if lower(tier) == 'premium' else 'throughput'} units"
+  variants:
+    - when: lower(tier) == 'premium'
+      components:
+        - {label: "Processing units ({units})", meter: Premium Processing Unit, quantity: units * hours, unit: hour}
+    - components:
+        - {label: "Throughput units ({units})", meter: "{tier} Throughput Unit", quantity: units * hours, unit: hour}
+        - {label: Ingress events, meter: "{tier} Ingress Events", usage: events_per_month, unit: count}
+  note: Auto-inflate scale-out above the configured units is usage-based.
+  samples:
+    - sku: {name: Standard, capacity: 2}
+    - sku: {name: Premium, capacity: 1}
+
+microsoft.eventhub/clusters:
+  service: Event Hubs
+  query: {serviceName: Event Hubs}
+  vars:
+    units: num(p('sku.capacity', 1), 1)
+  summary: "Dedicated · {units} capacity units"
+  components:
+    - {label: "Capacity units ({units})", meter: Dedicated Capacity Unit, quantity: units * hours, unit: hour}
+  samples:
+    - sku: {name: Dedicated, capacity: 1}
+
+microsoft.compute/disks:
+  service: Managed Disks
+  query: {serviceName: Storage}
+  vars:
+    sku: p('sku.name', 'Standard_LRS')
+    kind_: lower(before(sku, '_'))
+    redundancy: upper(after(sku, '_'))
+    prefix: "'P' if kind_ == 'premium' else ('E' if kind_ == 'standardssd' else ('S' if kind_ == 'standard' else ''))"
+    size: num(p('properties.diskSizeGB', none), 0)
+    tiernum: max(disktier(size), 4) if prefix == 'S' else disktier(size)
+    perf: p('properties.tier', none)
+    disktier_: default(perf, prefix + str(tiernum) if tiernum is not none else '')
+    product: "'Premium SSD Managed Disks' if prefix == 'P' else ('Standard SSD Managed Disks' if prefix == 'E' else 'Standard HDD Managed Disks')"
+  summary: "{disktier_} {redundancy} · {size} GB"
+  unknown_when:
+    - if: prefix == ''
+      note: "{sku} disks (Premium SSD v2, Ultra) are billed per GB, IOPS and throughput; not priced yet"
+    - if: size == 0
+      note: Disk size unresolved
+  components:
+    - label: "{disktier_} {redundancy} disk"
+      query: {serviceName: Storage, productName: "{product}"}
+      meter: {skuName: "{disktier_} {redundancy}", meterName: "{disktier_} {redundancy} Disk"}
+      quantity: month
+      unit: month
+  note: "{'Transactions are usage-based on Standard disks.' if prefix in ['E', 'S'] else ''}"
+  samples:
+    - sku: {name: Premium_LRS}
+      properties: {diskSizeGB: 128}
+    - sku: {name: StandardSSD_LRS}
+      properties: {diskSizeGB: 100}
+
+microsoft.storage/storageaccounts:
+  service: Storage
+  query: {serviceName: Storage}
+  vars:
+    sku: p('sku.name', 'Standard_LRS')
+    premium: lower(before(sku, '_')) == 'premium'
+    red: upper(after(sku, '_'))
+    redword: "'RA-GRS' if red == 'RAGRS' else ('RA-GZRS' if red == 'RAGZRS' else red)"
+    k: lower(default(kind, 'StorageV2'))
+    access: p('properties.accessTier', 'Hot')
+    hns: p('properties.isHnsEnabled', false) == true
+    product: "('Premium Files' if k == 'filestorage' else ('Premium Block Blob' if k == 'blockblobstorage' else '')) if premium else ('Blob Storage' if k == 'blobstorage' else ('General Block Blob v2 Hierarchical Namespace' if hns else 'General Block Blob v2'))"
+    skuword: "('Premium ' + redword) if premium else (access + ' ' + redword)"
+  summary: "{sku} · {default(kind, 'StorageV2')}{' · ' + access if not premium else ''}"
+  unknown_when:
+    - if: product == ''
+      note: "{default(kind, 'StorageV2')} {sku} accounts are not priced yet"
+  components:
+    - label: "{skuword} capacity"
+      query: {serviceName: Storage, productName: "{product}"}
+      meter: {skuName: "{skuword}", meterName: "{skuword} {'Provisioned' if k == 'filestorage' else 'Data Stored'}"}
+      usage: capacity_gb
+      unit: gb
+  note: Transactions, egress and redundancy replication are usage-based.
+  samples:
+    - sku: {name: Standard_LRS}
+      kind: StorageV2
+      properties: {accessTier: Hot}
+      usage: {capacity_gb: 500}
+    - sku: {name: Standard_RAGRS}
+      kind: StorageV2
+      properties: {accessTier: Cool, isHnsEnabled: true}
+      usage: {capacity_gb: 1000}

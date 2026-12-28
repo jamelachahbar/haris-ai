@@ -1,0 +1,488 @@
+{
+  "id": "weekly-digest-2026-W40",
+  "ownerId": "digest:tenant:0a281d7e53a40b9a17c6",
+  "type": "insight",
+  "job_name": "weekly-digest",
+  "title": "Weekly FinOps digest: 2026-W40",
+  "summary": "Authoritative cost evidence reports 700.00 USD across 7 billing records for 7 days. Recorded weekly spend is 700.00 USD. Independent read-only evidence is available for the weekly FinOps review. Financial totals are authoritative persisted evidence; recommendations require human review. The recorded week-over-week change is +0.00 USD.\n\n## Executive Summary\nRecorded weekly spend is 700.00 USD. Independent read-only evidence is available for the weekly FinOps review. Financial totals are authoritative persisted evidence; recommendations require human review. The recorded week-over-week change is +0.00 USD.\n\n## Spend\nRecorded weekly spend is 700.00 USD versus 700.00 in the previous week; the recorded change is +0.00 USD.\n\nSpend 700.00 USD; WoW +0.00 (+0.0%).\nEvidence collected at 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds; CURRENT completed (run b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7). Current status timestamp 2026-10-04T11:54:36.158754+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds.\nAzure cost was 700.00 USD over 7 days.\n\n## Savings\nThe authorized Savings Ledger records 0.00 USD/month realized savings. Eligible proposed estimates are 0.00 USD/month, not realized savings.\n\nSavings Ledger realized 0.00 USD/month; eligible Action Center estimates 0.00 USD/month (proposed only; approved, verified, failed and superseded history excluded).\n\n## Cost Review\nAuthoritative weekly cost is 700.00 USD across 7 billing records. Review the persisted service breakdown.\n\nEvidence collected at 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds; CURRENT completed (run b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7). Current status timestamp 2026-10-04T11:54:36.158754+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds.\nAzure cost was 700.00 USD over 7 days.\n\n## Rightsizing\nThe successful read-only Advisor source returned 1 VM rightsizing candidates. Candidate savings are estimates, not realized savings; review SKU, uptime and RI compatibility. No actions were created or executed.\n\nEvidence collected at 2026-10-04T11:54:36.448218+00:00; age 0.177533 seconds; CURRENT completed (run a3e030b3-b12d-406a-bb63-1344b3ad305e). Current status timestamp 2026-10-04T11:54:36.474107+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.448218+00:00; age 0.177533 seconds.\nVM rightsizing (read-only Advisor recommendations): 1 candidates.\n- vm: Standard_D4s_v5 -> Standard_D2s_v5; 75.0 USD/month; CPU p95 None; memory p95 None; review before any action.\n\n## Anomalies\nThe persisted anomaly scan evaluated 45 daily points over 45 days and detected 0 past-week anomaly windows. Use the persisted driver and change evidence; correlation is not causation.\n\nEvidence collected at 2026-10-04T11:54:36.328133+00:00; age 0.289913 seconds; CURRENT completed (run dc7e5978-6bd7-4fd9-8660-a7649c5a8dd5). Current status timestamp 2026-10-04T11:54:36.343749+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.328133+00:00; age 0.289913 seconds.\nPast-week cost anomalies: 0; 45-day daily baseline.",
+  "details": {
+    "job_name": "weekly-digest",
+    "period": "2026-W40",
+    "days": 7,
+    "total_cost": 700.0,
+    "currency": "USD",
+    "row_count": 7,
+    "top_services": [
+      {
+        "service": "Compute",
+        "cost": 700.0
+      }
+    ],
+    "source_period": {
+      "start": "2026-09-27",
+      "end": "2026-10-04"
+    },
+    "analysis": {
+      "executor": "demo",
+      "observations": [
+        "Highest-cost service in supplied evidence: Compute (700.00 USD)."
+      ],
+      "evidence_refs": [
+        "sections.header",
+        "sections.savings",
+        "sections.cost",
+        "sections.vm_rightsizing",
+        "sections.cost_anomalies"
+      ],
+      "numeric_source": "deterministic_cost_evidence"
+    },
+    "correlation_id": "19052194-50be-490c-9f8e-697563740d21",
+    "sections": {
+      "cost": {
+        "status": "available",
+        "reason": null,
+        "data": {
+          "insight_id": "weekly-digest-2026-W40",
+          "job_name": "weekly-digest",
+          "period": "2026-W40",
+          "days": 7,
+          "total_cost": 700.0,
+          "currency": "USD",
+          "row_count": 7,
+          "top_services": [
+            {
+              "service": "Compute",
+              "cost": 700.0
+            }
+          ],
+          "source_period": {
+            "start": "2026-09-27",
+            "end": "2026-10-04"
+          }
+        },
+        "provenance": {
+          "job_name": "daily-cost-collection",
+          "scope": "/subscriptions/test",
+          "tenant_id": "tenant",
+          "selected_input_run_id": null,
+          "current_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+          "current_status": "completed",
+          "current_attempt": 1,
+          "current_failure": null,
+          "current_updated_at": "2026-10-04T11:54:36.158754+00:00",
+          "next_attempt_at": null,
+          "prior_success_at": "2026-10-04T11:54:36.099328+00:00",
+          "prior_success_age_seconds": 0.508212,
+          "prior_success_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+          "collected_at": "2026-10-04T11:54:36.099328+00:00",
+          "age_seconds": 0.508212,
+          "source_window": {
+            "start": "2026-08-20",
+            "end": "2026-10-04",
+            "days": 45
+          },
+          "evidence_id": "finops-evidence-b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7-1a7edee8f65ff6e2-1355d2bc01d9cc111ab7c4c9"
+        },
+        "rendered": "Evidence collected at 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds; CURRENT completed (run b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7). Current status timestamp 2026-10-04T11:54:36.158754+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds.\nAzure cost was 700.00 USD over 7 days."
+      },
+      "header": {
+        "status": "available",
+        "data": {
+          "current_spend": 700.0,
+          "previous_spend": 700.0,
+          "delta": 0.0,
+          "delta_percent": 0.0,
+          "currency": "USD"
+        },
+        "rendered": "Spend 700.00 USD; WoW +0.00 (+0.0%).\nEvidence collected at 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds; CURRENT completed (run b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7). Current status timestamp 2026-10-04T11:54:36.158754+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds.\nAzure cost was 700.00 USD over 7 days.",
+        "provenance": {
+          "job_name": "daily-cost-collection",
+          "scope": "/subscriptions/test",
+          "tenant_id": "tenant",
+          "selected_input_run_id": null,
+          "current_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+          "current_status": "completed",
+          "current_attempt": 1,
+          "current_failure": null,
+          "current_updated_at": "2026-10-04T11:54:36.158754+00:00",
+          "next_attempt_at": null,
+          "prior_success_at": "2026-10-04T11:54:36.099328+00:00",
+          "prior_success_age_seconds": 0.508212,
+          "prior_success_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+          "collected_at": "2026-10-04T11:54:36.099328+00:00",
+          "age_seconds": 0.508212,
+          "source_window": {
+            "start": "2026-08-20",
+            "end": "2026-10-04",
+            "days": 45
+          },
+          "evidence_id": "finops-evidence-b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7-1a7edee8f65ff6e2-1355d2bc01d9cc111ab7c4c9"
+        }
+      },
+      "cost_anomalies": {
+        "status": "available",
+        "reason": null,
+        "data": {
+          "lookback_days": 45,
+          "daily_points": 45,
+          "currency": "USD",
+          "anomalies": [],
+          "cost_impact": [],
+          "drivers": {},
+          "changes": {
+            "windows": [],
+            "lookback_hours": 24.0,
+            "lookahead_hours": 6.0,
+            "total_changes_evaluated": 0
+          },
+          "change_evidence": [],
+          "warnings": [],
+          "rendered": "Past-week cost anomalies: 0; 45-day daily baseline.",
+          "cost_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+          "input_provenance": {
+            "job_name": "daily-cost-collection",
+            "scope": "/subscriptions/test",
+            "tenant_id": "tenant",
+            "selected_input_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+            "current_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+            "current_status": "completed",
+            "current_attempt": 1,
+            "current_failure": null,
+            "current_updated_at": "2026-10-04T11:54:36.158754+00:00",
+            "next_attempt_at": null,
+            "prior_success_at": "2026-10-04T11:54:36.099328+00:00",
+            "prior_success_age_seconds": 0.185795,
+            "prior_success_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+            "collected_at": "2026-10-04T11:54:36.099328+00:00",
+            "age_seconds": 0.185795,
+            "source_window": {
+              "start": "2026-08-20",
+              "end": "2026-10-04",
+              "days": 45
+            },
+            "evidence_id": "finops-evidence-b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7-1a7edee8f65ff6e2-1355d2bc01d9cc111ab7c4c9"
+          },
+          "window": {
+            "start": "2026-09-27",
+            "end": "2026-10-04",
+            "days": 7
+          }
+        },
+        "provenance": {
+          "job_name": "daily-anomaly-scan",
+          "scope": "/subscriptions/test",
+          "tenant_id": "tenant",
+          "selected_input_run_id": null,
+          "current_run_id": "dc7e5978-6bd7-4fd9-8660-a7649c5a8dd5",
+          "current_status": "completed",
+          "current_attempt": 1,
+          "current_failure": null,
+          "current_updated_at": "2026-10-04T11:54:36.343749+00:00",
+          "next_attempt_at": null,
+          "prior_success_at": "2026-10-04T11:54:36.328133+00:00",
+          "prior_success_age_seconds": 0.289913,
+          "prior_success_run_id": "dc7e5978-6bd7-4fd9-8660-a7649c5a8dd5",
+          "collected_at": "2026-10-04T11:54:36.328133+00:00",
+          "age_seconds": 0.289913,
+          "source_window": {
+            "start": "2026-09-27",
+            "end": "2026-10-04",
+            "days": 7
+          },
+          "evidence_id": "finops-evidence-dc7e5978-6bd7-4fd9-8660-a7649c5a8dd5-5a90c6db121a5297-be712126d58a5ae026fa56ef",
+          "cost_input": {
+            "job_name": "daily-cost-collection",
+            "scope": "/subscriptions/test",
+            "tenant_id": "tenant",
+            "selected_input_run_id": null,
+            "current_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+            "current_status": "completed",
+            "current_attempt": 1,
+            "current_failure": null,
+            "current_updated_at": "2026-10-04T11:54:36.158754+00:00",
+            "next_attempt_at": null,
+            "prior_success_at": "2026-10-04T11:54:36.099328+00:00",
+            "prior_success_age_seconds": 0.525443,
+            "prior_success_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+            "collected_at": "2026-10-04T11:54:36.099328+00:00",
+            "age_seconds": 0.525443,
+            "source_window": {
+              "start": "2026-08-20",
+              "end": "2026-10-04",
+              "days": 45
+            },
+            "evidence_id": "finops-evidence-b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7-1a7edee8f65ff6e2-1355d2bc01d9cc111ab7c4c9"
+          }
+        },
+        "rendered": "Evidence collected at 2026-10-04T11:54:36.328133+00:00; age 0.289913 seconds; CURRENT completed (run dc7e5978-6bd7-4fd9-8660-a7649c5a8dd5). Current status timestamp 2026-10-04T11:54:36.343749+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.328133+00:00; age 0.289913 seconds.\nPast-week cost anomalies: 0; 45-day daily baseline."
+      },
+      "vm_rightsizing": {
+        "status": "available",
+        "reason": null,
+        "data": {
+          "recommendations": [
+            {
+              "resource_id": "/subscriptions/test/resourcegroups/rg/providers/microsoft.compute/virtualmachines/vm",
+              "name": "vm",
+              "current_sku": "Standard_D4s_v5",
+              "recommended_sku": "Standard_D2s_v5",
+              "monthly_savings": 75.0,
+              "currency": "USD",
+              "cpu_p95": null,
+              "memory_p95": null,
+              "confidence": "low",
+              "source": "Azure Advisor",
+              "action_link": null,
+              "caveat": "Read-only Advisor evidence; review uptime, SKU availability and RI compatibility."
+            }
+          ],
+          "total_count": 1,
+          "total_monthly_savings": {
+            "USD": 75.0
+          },
+          "warnings": [],
+          "source": "read-only Azure Advisor recommendations"
+        },
+        "provenance": {
+          "job_name": "weekly-vm-rightsizing",
+          "scope": "/subscriptions/test",
+          "tenant_id": "tenant",
+          "selected_input_run_id": null,
+          "current_run_id": "a3e030b3-b12d-406a-bb63-1344b3ad305e",
+          "current_status": "completed",
+          "current_attempt": 1,
+          "current_failure": null,
+          "current_updated_at": "2026-10-04T11:54:36.474107+00:00",
+          "next_attempt_at": null,
+          "prior_success_at": "2026-10-04T11:54:36.448218+00:00",
+          "prior_success_age_seconds": 0.177533,
+          "prior_success_run_id": "a3e030b3-b12d-406a-bb63-1344b3ad305e",
+          "collected_at": "2026-10-04T11:54:36.448218+00:00",
+          "age_seconds": 0.177533,
+          "source_window": {
+            "start": "2026-09-27",
+            "end": "2026-10-04",
+            "days": 7
+          },
+          "evidence_id": "finops-evidence-a3e030b3-b12d-406a-bb63-1344b3ad305e-52e9c1ef2908a5cf-11694aaa62f5a12580e5743d"
+        },
+        "rendered": "Evidence collected at 2026-10-04T11:54:36.448218+00:00; age 0.177533 seconds; CURRENT completed (run a3e030b3-b12d-406a-bb63-1344b3ad305e). Current status timestamp 2026-10-04T11:54:36.474107+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.448218+00:00; age 0.177533 seconds.\nVM rightsizing (read-only Advisor recommendations): 1 candidates.\n- vm: Standard_D4s_v5 -> Standard_D2s_v5; 75.0 USD/month; CPU p95 None; memory p95 None; review before any action."
+      },
+      "savings": {
+        "status": "available",
+        "data": {
+          "realized_monthly_savings_usd": 0,
+          "verified_action_count": 0,
+          "estimated_monthly_savings_usd": 0,
+          "eligible_proposed_count": 0,
+          "action_owner_id": "scheduled-owner"
+        },
+        "rendered": "Savings Ledger realized 0.00 USD/month; eligible Action Center estimates 0.00 USD/month (proposed only; approved, verified, failed and superseded history excluded).",
+        "provenance": {
+          "collected_at": "2026-10-04T11:54:36.633109+00:00",
+          "action_owner_id": "scheduled-owner"
+        }
+      }
+    },
+    "rendered_sections": "## Executive Summary\nRecorded weekly spend is 700.00 USD. Independent read-only evidence is available for the weekly FinOps review. Financial totals are authoritative persisted evidence; recommendations require human review. The recorded week-over-week change is +0.00 USD.\n\n## Spend\nRecorded weekly spend is 700.00 USD versus 700.00 in the previous week; the recorded change is +0.00 USD.\n\nSpend 700.00 USD; WoW +0.00 (+0.0%).\nEvidence collected at 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds; CURRENT completed (run b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7). Current status timestamp 2026-10-04T11:54:36.158754+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds.\nAzure cost was 700.00 USD over 7 days.\n\n## Savings\nThe authorized Savings Ledger records 0.00 USD/month realized savings. Eligible proposed estimates are 0.00 USD/month, not realized savings.\n\nSavings Ledger realized 0.00 USD/month; eligible Action Center estimates 0.00 USD/month (proposed only; approved, verified, failed and superseded history excluded).\n\n## Cost Review\nAuthoritative weekly cost is 700.00 USD across 7 billing records. Review the persisted service breakdown.\n\nEvidence collected at 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds; CURRENT completed (run b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7). Current status timestamp 2026-10-04T11:54:36.158754+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds.\nAzure cost was 700.00 USD over 7 days.\n\n## Rightsizing\nThe successful read-only Advisor source returned 1 VM rightsizing candidates. Candidate savings are estimates, not realized savings; review SKU, uptime and RI compatibility. No actions were created or executed.\n\nEvidence collected at 2026-10-04T11:54:36.448218+00:00; age 0.177533 seconds; CURRENT completed (run a3e030b3-b12d-406a-bb63-1344b3ad305e). Current status timestamp 2026-10-04T11:54:36.474107+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.448218+00:00; age 0.177533 seconds.\nVM rightsizing (read-only Advisor recommendations): 1 candidates.\n- vm: Standard_D4s_v5 -> Standard_D2s_v5; 75.0 USD/month; CPU p95 None; memory p95 None; review before any action.\n\n## Anomalies\nThe persisted anomaly scan evaluated 45 daily points over 45 days and detected 0 past-week anomaly windows. Use the persisted driver and change evidence; correlation is not causation.\n\nEvidence collected at 2026-10-04T11:54:36.328133+00:00; age 0.289913 seconds; CURRENT completed (run dc7e5978-6bd7-4fd9-8660-a7649c5a8dd5). Current status timestamp 2026-10-04T11:54:36.343749+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.328133+00:00; age 0.289913 seconds.\nPast-week cost anomalies: 0; 45-day daily baseline.",
+    "synthesis": {
+      "schema_version": "1.0",
+      "prompt_version": "weekly-finops-synthesis-v1",
+      "executor": "demo",
+      "status": "validated",
+      "final_response": "## Executive Summary\nRecorded weekly spend is 700.00 USD. Independent read-only evidence is available for the weekly FinOps review. Financial totals are authoritative persisted evidence; recommendations require human review. The recorded week-over-week change is +0.00 USD.\n\n## Spend\nRecorded weekly spend is 700.00 USD versus 700.00 in the previous week; the recorded change is +0.00 USD.\n\nSpend 700.00 USD; WoW +0.00 (+0.0%).\nEvidence collected at 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds; CURRENT completed (run b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7). Current status timestamp 2026-10-04T11:54:36.158754+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds.\nAzure cost was 700.00 USD over 7 days.\n\n## Savings\nThe authorized Savings Ledger records 0.00 USD/month realized savings. Eligible proposed estimates are 0.00 USD/month, not realized savings.\n\nSavings Ledger realized 0.00 USD/month; eligible Action Center estimates 0.00 USD/month (proposed only; approved, verified, failed and superseded history excluded).\n\n## Cost Review\nAuthoritative weekly cost is 700.00 USD across 7 billing records. Review the persisted service breakdown.\n\nEvidence collected at 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds; CURRENT completed (run b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7). Current status timestamp 2026-10-04T11:54:36.158754+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds.\nAzure cost was 700.00 USD over 7 days.\n\n## Rightsizing\nThe successful read-only Advisor source returned 1 VM rightsizing candidates. Candidate savings are estimates, not realized savings; review SKU, uptime and RI compatibility. No actions were created or executed.\n\nEvidence collected at 2026-10-04T11:54:36.448218+00:00; age 0.177533 seconds; CURRENT completed (run a3e030b3-b12d-406a-bb63-1344b3ad305e). Current status timestamp 2026-10-04T11:54:36.474107+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.448218+00:00; age 0.177533 seconds.\nVM rightsizing (read-only Advisor recommendations): 1 candidates.\n- vm: Standard_D4s_v5 -> Standard_D2s_v5; 75.0 USD/month; CPU p95 None; memory p95 None; review before any action.\n\n## Anomalies\nThe persisted anomaly scan evaluated 45 daily points over 45 days and detected 0 past-week anomaly windows. Use the persisted driver and change evidence; correlation is not causation.\n\nEvidence collected at 2026-10-04T11:54:36.328133+00:00; age 0.289913 seconds; CURRENT completed (run dc7e5978-6bd7-4fd9-8660-a7649c5a8dd5). Current status timestamp 2026-10-04T11:54:36.343749+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.328133+00:00; age 0.289913 seconds.\nPast-week cost anomalies: 0; 45-day daily baseline.",
+      "response_text": "{\"schema_version\":\"1.0\",\"prompt_version\":\"weekly-finops-synthesis-v1\",\"executive_summary\":\"Recorded weekly spend is 700.00 USD. Independent read-only evidence is available for the weekly FinOps review. Financial totals are authoritative persisted evidence; recommendations require human review. The recorded week-over-week change is +0.00 USD.\",\"sections\":{\"spend\":\"Recorded weekly spend is 700.00 USD versus 700.00 in the previous week; the recorded change is +0.00 USD.\",\"savings\":\"The authorized Savings Ledger records 0.00 USD/month realized savings. Eligible proposed estimates are 0.00 USD/month, not realized savings.\",\"cost_review\":\"Authoritative weekly cost is 700.00 USD across 7 billing records. Review the persisted service breakdown.\",\"rightsizing\":\"The successful read-only Advisor source returned 1 VM rightsizing candidates. Candidate savings are estimates, not realized savings; review SKU, uptime and RI compatibility. No actions were created or executed.\",\"anomalies\":\"The persisted anomaly scan evaluated 45 daily points over 45 days and detected 0 past-week anomaly windows. Use the persisted driver and change evidence; correlation is not causation.\"},\"evidence_refs\":[\"sections.header\",\"sections.savings\",\"sections.cost\",\"sections.vm_rightsizing\",\"sections.cost_anomalies\"],\"fact_refs\":[]}",
+      "executive_summary": "Recorded weekly spend is 700.00 USD. Independent read-only evidence is available for the weekly FinOps review. Financial totals are authoritative persisted evidence; recommendations require human review. The recorded week-over-week change is +0.00 USD.",
+      "sections": {
+        "spend": "Recorded weekly spend is 700.00 USD versus 700.00 in the previous week; the recorded change is +0.00 USD.",
+        "savings": "The authorized Savings Ledger records 0.00 USD/month realized savings. Eligible proposed estimates are 0.00 USD/month, not realized savings.",
+        "cost_review": "Authoritative weekly cost is 700.00 USD across 7 billing records. Review the persisted service breakdown.",
+        "rightsizing": "The successful read-only Advisor source returned 1 VM rightsizing candidates. Candidate savings are estimates, not realized savings; review SKU, uptime and RI compatibility. No actions were created or executed.",
+        "anomalies": "The persisted anomaly scan evaluated 45 daily points over 45 days and detected 0 past-week anomaly windows. Use the persisted driver and change evidence; correlation is not causation."
+      },
+      "evidence_refs": [
+        "sections.header",
+        "sections.savings",
+        "sections.cost",
+        "sections.vm_rightsizing",
+        "sections.cost_anomalies"
+      ],
+      "events": [
+        {
+          "role": "agent",
+          "agent": "Haris",
+          "content": "## Executive Summary\nRecorded weekly spend is 700.00 USD. Independent read-only evidence is available for the weekly FinOps review. Financial totals are authoritative persisted evidence; recommendations require human review. The recorded week-over-week change is +0.00 USD.\n\n## Spend\nRecorded weekly spend is 700.00 USD versus 700.00 in the previous week; the recorded change is +0.00 USD.\n\nSpend 700.00 USD; WoW +0.00 (+0.0%).\nEvidence collected at 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds; CURRENT completed (run b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7). Current status timestamp 2026-10-04T11:54:36.158754+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds.\nAzure cost was 700.00 USD over 7 days.\n\n## Savings\nThe authorized Savings Ledger records 0.00 USD/month realized savings. Eligible proposed estimates are 0.00 USD/month, not realized savings.\n\nSavings Ledger realized 0.00 USD/month; eligible Action Center estimates 0.00 USD/month (proposed only; approved, verified, failed and superseded history excluded).\n\n## Cost Review\nAuthoritative weekly cost is 700.00 USD across 7 billing records. Review the persisted service breakdown.\n\nEvidence collected at 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds; CURRENT completed (run b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7). Current status timestamp 2026-10-04T11:54:36.158754+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds.\nAzure cost was 700.00 USD over 7 days.\n\n## Rightsizing\nThe successful read-only Advisor source returned 1 VM rightsizing candidates. Candidate savings are estimates, not realized savings; review SKU, uptime and RI compatibility. No actions were created or executed.\n\nEvidence collected at 2026-10-04T11:54:36.448218+00:00; age 0.177533 seconds; CURRENT completed (run a3e030b3-b12d-406a-bb63-1344b3ad305e). Current status timestamp 2026-10-04T11:54:36.474107+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.448218+00:00; age 0.177533 seconds.\nVM rightsizing (read-only Advisor recommendations): 1 candidates.\n- vm: Standard_D4s_v5 -> Standard_D2s_v5; 75.0 USD/month; CPU p95 None; memory p95 None; review before any action.\n\n## Anomalies\nThe persisted anomaly scan evaluated 45 daily points over 45 days and detected 0 past-week anomaly windows. Use the persisted driver and change evidence; correlation is not causation.\n\nEvidence collected at 2026-10-04T11:54:36.328133+00:00; age 0.289913 seconds; CURRENT completed (run dc7e5978-6bd7-4fd9-8660-a7649c5a8dd5). Current status timestamp 2026-10-04T11:54:36.343749+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.328133+00:00; age 0.289913 seconds.\nPast-week cost anomalies: 0; 45-day daily baseline.",
+          "streaming": false,
+          "contract_version": "1.0",
+          "event_type": "text_delta"
+        },
+        {
+          "content": "[DONE]",
+          "contract_version": "1.0",
+          "event_type": "done"
+        }
+      ],
+      "tool_outputs": [],
+      "trace": {
+        "adapter": "explicit-offline-demo",
+        "agent": "Haris",
+        "execution_profile": "persisted-evidence-read-only",
+        "tool_calls": 0,
+        "prompt_sha256": "b92da96a9d6023fd7f7c92f2f90f7100bc2d91e25ba9c25391b71bcb959392ee"
+      },
+      "provenance": {
+        "numeric_source": "deterministic_persisted_evidence",
+        "evidence_sha256": "faaac4f0815987a2611047bd61aa9a728421739c5eba77ad556c62156d42a098",
+        "scope": "/subscriptions/test",
+        "tenant_id": "tenant",
+        "owner_id": "digest:tenant:0a281d7e53a40b9a17c6",
+        "action_owner_id": "scheduled-owner",
+        "report_period": "2026-W40",
+        "evidence_window": {
+          "start": "2026-09-27",
+          "end": "2026-10-04",
+          "days": 7
+        },
+        "correlation_id": "19052194-50be-490c-9f8e-697563740d21",
+        "generated_at": "2026-10-04T11:54:36.640990+00:00",
+        "inputs": {
+          "header": {
+            "job_name": "daily-cost-collection",
+            "scope": "/subscriptions/test",
+            "tenant_id": "tenant",
+            "selected_input_run_id": null,
+            "current_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+            "current_status": "completed",
+            "current_attempt": 1,
+            "current_failure": null,
+            "current_updated_at": "2026-10-04T11:54:36.158754+00:00",
+            "next_attempt_at": null,
+            "prior_success_at": "2026-10-04T11:54:36.099328+00:00",
+            "prior_success_age_seconds": 0.508212,
+            "prior_success_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+            "collected_at": "2026-10-04T11:54:36.099328+00:00",
+            "age_seconds": 0.508212,
+            "source_window": {
+              "start": "2026-08-20",
+              "end": "2026-10-04",
+              "days": 45
+            },
+            "evidence_id": "finops-evidence-b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7-1a7edee8f65ff6e2-1355d2bc01d9cc111ab7c4c9"
+          },
+          "savings": {
+            "collected_at": "2026-10-04T11:54:36.633109+00:00",
+            "action_owner_id": "scheduled-owner"
+          },
+          "cost": {
+            "job_name": "daily-cost-collection",
+            "scope": "/subscriptions/test",
+            "tenant_id": "tenant",
+            "selected_input_run_id": null,
+            "current_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+            "current_status": "completed",
+            "current_attempt": 1,
+            "current_failure": null,
+            "current_updated_at": "2026-10-04T11:54:36.158754+00:00",
+            "next_attempt_at": null,
+            "prior_success_at": "2026-10-04T11:54:36.099328+00:00",
+            "prior_success_age_seconds": 0.508212,
+            "prior_success_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+            "collected_at": "2026-10-04T11:54:36.099328+00:00",
+            "age_seconds": 0.508212,
+            "source_window": {
+              "start": "2026-08-20",
+              "end": "2026-10-04",
+              "days": 45
+            },
+            "evidence_id": "finops-evidence-b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7-1a7edee8f65ff6e2-1355d2bc01d9cc111ab7c4c9"
+          },
+          "vm_rightsizing": {
+            "job_name": "weekly-vm-rightsizing",
+            "scope": "/subscriptions/test",
+            "tenant_id": "tenant",
+            "selected_input_run_id": null,
+            "current_run_id": "a3e030b3-b12d-406a-bb63-1344b3ad305e",
+            "current_status": "completed",
+            "current_attempt": 1,
+            "current_failure": null,
+            "current_updated_at": "2026-10-04T11:54:36.474107+00:00",
+            "next_attempt_at": null,
+            "prior_success_at": "2026-10-04T11:54:36.448218+00:00",
+            "prior_success_age_seconds": 0.177533,
+            "prior_success_run_id": "a3e030b3-b12d-406a-bb63-1344b3ad305e",
+            "collected_at": "2026-10-04T11:54:36.448218+00:00",
+            "age_seconds": 0.177533,
+            "source_window": {
+              "start": "2026-09-27",
+              "end": "2026-10-04",
+              "days": 7
+            },
+            "evidence_id": "finops-evidence-a3e030b3-b12d-406a-bb63-1344b3ad305e-52e9c1ef2908a5cf-11694aaa62f5a12580e5743d"
+          },
+          "cost_anomalies": {
+            "job_name": "daily-anomaly-scan",
+            "scope": "/subscriptions/test",
+            "tenant_id": "tenant",
+            "selected_input_run_id": null,
+            "current_run_id": "dc7e5978-6bd7-4fd9-8660-a7649c5a8dd5",
+            "current_status": "completed",
+            "current_attempt": 1,
+            "current_failure": null,
+            "current_updated_at": "2026-10-04T11:54:36.343749+00:00",
+            "next_attempt_at": null,
+            "prior_success_at": "2026-10-04T11:54:36.328133+00:00",
+            "prior_success_age_seconds": 0.289913,
+            "prior_success_run_id": "dc7e5978-6bd7-4fd9-8660-a7649c5a8dd5",
+            "collected_at": "2026-10-04T11:54:36.328133+00:00",
+            "age_seconds": 0.289913,
+            "source_window": {
+              "start": "2026-09-27",
+              "end": "2026-10-04",
+              "days": 7
+            },
+            "evidence_id": "finops-evidence-dc7e5978-6bd7-4fd9-8660-a7649c5a8dd5-5a90c6db121a5297-be712126d58a5ae026fa56ef",
+            "cost_input": {
+              "job_name": "daily-cost-collection",
+              "scope": "/subscriptions/test",
+              "tenant_id": "tenant",
+              "selected_input_run_id": null,
+              "current_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+              "current_status": "completed",
+              "current_attempt": 1,
+              "current_failure": null,
+              "current_updated_at": "2026-10-04T11:54:36.158754+00:00",
+              "next_attempt_at": null,
+              "prior_success_at": "2026-10-04T11:54:36.099328+00:00",
+              "prior_success_age_seconds": 0.525443,
+              "prior_success_run_id": "b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7",
+              "collected_at": "2026-10-04T11:54:36.099328+00:00",
+              "age_seconds": 0.525443,
+              "source_window": {
+                "start": "2026-08-20",
+                "end": "2026-10-04",
+                "days": 45
+              },
+              "evidence_id": "finops-evidence-b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7-1a7edee8f65ff6e2-1355d2bc01d9cc111ab7c4c9"
+            }
+          }
+        }
+      }
+    },
+    "agent_response": {
+      "content": "## Executive Summary\nRecorded weekly spend is 700.00 USD. Independent read-only evidence is available for the weekly FinOps review. Financial totals are authoritative persisted evidence; recommendations require human review. The recorded week-over-week change is +0.00 USD.\n\n## Spend\nRecorded weekly spend is 700.00 USD versus 700.00 in the previous week; the recorded change is +0.00 USD.\n\nSpend 700.00 USD; WoW +0.00 (+0.0%).\nEvidence collected at 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds; CURRENT completed (run b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7). Current status timestamp 2026-10-04T11:54:36.158754+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds.\nAzure cost was 700.00 USD over 7 days.\n\n## Savings\nThe authorized Savings Ledger records 0.00 USD/month realized savings. Eligible proposed estimates are 0.00 USD/month, not realized savings.\n\nSavings Ledger realized 0.00 USD/month; eligible Action Center estimates 0.00 USD/month (proposed only; approved, verified, failed and superseded history excluded).\n\n## Cost Review\nAuthoritative weekly cost is 700.00 USD across 7 billing records. Review the persisted service breakdown.\n\nEvidence collected at 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds; CURRENT completed (run b4b90ef0-3bfd-4d0a-b9c1-04b32d2fdeb7). Current status timestamp 2026-10-04T11:54:36.158754+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.099328+00:00; age 0.508212 seconds.\nAzure cost was 700.00 USD over 7 days.\n\n## Rightsizing\nThe successful read-only Advisor source returned 1 VM rightsizing candidates. Candidate savings are estimates, not realized savings; review SKU, uptime and RI compatibility. No actions were created or executed.\n\nEvidence collected at 2026-10-04T11:54:36.448218+00:00; age 0.177533 seconds; CURRENT completed (run a3e030b3-b12d-406a-bb63-1344b3ad305e). Current status timestamp 2026-10-04T11:54:36.474107+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.448218+00:00; age 0.177533 seconds.\nVM rightsizing (read-only Advisor recommendations): 1 candidates.\n- vm: Standard_D4s_v5 -> Standard_D2s_v5; 75.0 USD/month; CPU p95 None; memory p95 None; review before any action.\n\n## Anomalies\nThe persisted anomaly scan evaluated 45 daily points over 45 days and detected 0 past-week anomaly windows. Use the persisted driver and change evidence; correlation is not causation.\n\nEvidence collected at 2026-10-04T11:54:36.328133+00:00; age 0.289913 seconds; CURRENT completed (run dc7e5978-6bd7-4fd9-8660-a7649c5a8dd5). Current status timestamp 2026-10-04T11:54:36.343749+00:00; failure code None; next attempt None. Prior success 2026-10-04T11:54:36.328133+00:00; age 0.289913 seconds.\nPast-week cost anomalies: 0; 45-day daily baseline.",
+      "prompt_version": "weekly-finops-synthesis-v1",
+      "executor": "demo"
+    },
+    "report_period": "2026-W40",
+    "report_version": 1,
+    "scope": "/subscriptions/test",
+    "evidence_window": {
+      "start": "2026-09-27",
+      "end": "2026-10-04",
+      "days": 7
+    },
+    "action_owner_id": null,
+    "input_runs": null
+  },
+  "created_at": "2026-10-04T11:54:36.697620+00:00"
+}

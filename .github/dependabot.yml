@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: uv
+    directory: /src/backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # Private repository Dependabot cannot read; we track it with the moving v1 tag.
+      - dependency-name: "jamelachahbar/haris-preflight*"
+  - package-ecosystem: docker
+    directories:
+      - /src/backend
+      - /frontend
+    schedule:
+      interval: weekly

@@ -1,0 +1,1240 @@
+.jzy-chat-bubble {
+    padding: 20px 24px;
+    margin: 16px 0;
+    border-radius: 18px;
+    font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-wrap: break-word;
+    position: relative;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    animation: bubbleSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes bubbleSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* User messages - completely blue, with better contrast */
+.jzy-user {
+    background: #1a73e8;
+    color: #ffffff;
+    margin-left: auto;
+    margin-right: 0;
+    max-width: 80%;
+    box-shadow: 0 3px 12px rgba(26, 115, 232, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Agent messages - left aligned, clean design */
+.jzy-agent {
+    background: #ffffff;
+    color: #3c4043;
+    margin-left: 0;
+    margin-right: auto;
+    max-width: 95%;
+    border: 1px solid #e8eaed;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* System messages */
+.jzy-system {
+    background: linear-gradient(135deg, #fff8e1 0%, #fff3c4 100%);
+    color: #e65100;
+    border: 1px solid #ffcc02;
+    font-style: normal;
+    font-size: 0.875rem;
+    font-weight: 400;
+    margin: 12px auto;
+    max-width: 90%;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(230, 81, 0, 0.15);
+}
+
+/* Meta information styling */
+.jzy-chat-meta {
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: rgba(255, 255, 255, 0.95);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.jzy-agent .jzy-chat-meta {
+    color: #5f6368;
+}
+
+/* AG-UI inspired: Message action buttons - hidden until hover */
+.jzy-agent .jzy-chat-meta [aria-label="Copy message"],
+.jzy-agent .jzy-chat-meta [aria-label="Copied!"],
+.jzy-agent .jzy-chat-meta [aria-label="Helpful"],
+.jzy-agent .jzy-chat-meta [aria-label="Not helpful"],
+.jzy-agent .jzy-chat-meta [aria-label="Read message aloud"],
+.jzy-agent .jzy-chat-meta [aria-label="Stop speaking"] {
+    opacity: 0;
+    transition: opacity 0.15s ease, color 0.2s ease;
+}
+
+.jzy-agent:hover .jzy-chat-meta [aria-label="Copy message"],
+.jzy-agent:hover .jzy-chat-meta [aria-label="Copied!"],
+.jzy-agent:hover .jzy-chat-meta [aria-label="Helpful"],
+.jzy-agent:hover .jzy-chat-meta [aria-label="Not helpful"],
+.jzy-agent:hover .jzy-chat-meta [aria-label="Read message aloud"],
+.jzy-agent:hover .jzy-chat-meta [aria-label="Stop speaking"] {
+    opacity: 1;
+}
+
+/* Keep active feedback buttons visible even without hover */
+.jzy-agent .jzy-chat-meta button[style*="color: rgb(34, 197, 94)"],
+.jzy-agent .jzy-chat-meta button[style*="color: rgb(239, 68, 68)"] {
+    opacity: 1 !important;
+}
+
+.jzy-feedback-status,
+.jzy-feedback-error {
+    font-size: 11px;
+    margin-left: 6px;
+    white-space: nowrap;
+}
+
+.jzy-feedback-status { color: #16794b; white-space: normal; }
+.jzy-feedback-error { color: #b42318; }
+
+.jzy-feedback-label {
+    display: block;
+    margin: 12px 0 5px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.jzy-feedback-form {
+    width: min(100%, 420px);
+    margin: 8px 0 4px auto;
+    padding: 10px 12px;
+    border-top: 1px solid #d1d1d1;
+    color: #242424;
+}
+
+.jzy-feedback-form h3 {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.jzy-feedback-form p {
+    margin: 4px 0;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.jzy-feedback-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.jzy-feedback-select,
+.jzy-feedback-textarea {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #c8c8c8;
+    border-radius: 4px;
+    padding: 8px;
+    color: #242424;
+    background: #fff;
+    font: inherit;
+}
+
+.jzy-feedback-textarea { resize: vertical; }
+.jzy-feedback-select:focus-visible,
+.jzy-feedback-textarea:focus-visible {
+    outline: 2px solid #0f6cbd;
+    outline-offset: 1px;
+}
+
+[data-theme="dark"] .jzy-feedback-select,
+[data-theme="dark"] .jzy-feedback-textarea {
+    color: #f5f5f5;
+    background: #292929;
+    border-color: #666;
+}
+
+[data-theme="dark"] .jzy-feedback-form {
+    color: #f5f5f5;
+    border-color: #666;
+}
+
+.jzy-chat-role {
+    display: inline-block;
+}
+
+.jzy-chat-time {
+    font-size: 0.7rem;
+    opacity: 0.7;
+}
+
+/* AG-UI structured blocks inside bubble */
+.jzy-bubble-blocks {
+    margin-top: 12px;
+}
+
+/* AI disclaimer — Microsoft Copilot UX: appropriate friction */
+.jzy-ai-disclaimer {
+    font-size: 0.68rem;
+    color: #9aa0a6;
+    font-weight: 400;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #f1f3f4;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+}
+
+/* Content styling */
+.jzy-chat-content {
+    font-size: 1rem;
+    line-height: 1.6;
+    font-weight: 400;
+    display: block;
+    position: relative;
+}
+
+.jzy-user .jzy-chat-content {
+    color: white;
+}
+
+.jzy-agent .jzy-chat-content {
+    color: #3c4043;
+}
+
+.jzy-chat-content h1,
+.jzy-chat-content h2,
+.jzy-chat-content h3 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.jzy-chat-content h1 {
+    font-size: 1.5rem;
+}
+
+.jzy-chat-content h2 {
+    font-size: 1.25rem;
+}
+
+.jzy-chat-content h3 {
+    font-size: 1.125rem;
+}
+
+.jzy-chat-content p {
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.jzy-chat-content li {
+    margin-bottom: 0.5rem;
+}
+
+.jzy-chat-content strong {
+    font-weight: 600;
+}
+
+/* ═══════════════════════════════════════════════════
+   Table Styling — AG-UI / CopilotKit inspired
+   Clean floating card, no outer border, horizontal
+   dividers only, comfortable density.
+   ═══════════════════════════════════════════════════ */
+
+/* Scrollable wrapper — rounded card with soft shadow */
+.jzy-table-wrap {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 12px 0 16px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.jzy-table-wrap::-webkit-scrollbar {
+    height: 5px;
+}
+.jzy-table-wrap::-webkit-scrollbar-track {
+    background: transparent;
+}
+.jzy-table-wrap::-webkit-scrollbar-thumb {
+    background: #c4c7c5;
+    border-radius: 4px;
+}
+.jzy-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #9aa0a6;
+}
+
+/* Base table */
+.jzy-chat-content table,
+.jzy-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    background: transparent;
+    table-layout: auto;
+    border-spacing: 0;
+}
+
+/* Header cells */
+.jzy-chat-content table th,
+.jzy-table th {
+    background: #f8f9fa;
+    color: #5f6368;
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 16px;
+    border-bottom: 1.5px solid #e0e0e0;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    vertical-align: bottom;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+/* First and last header cell get rounded corners matching the card */
+.jzy-chat-content table th:first-child,
+.jzy-table th:first-child {
+    border-top-left-radius: 12px;
+}
+.jzy-chat-content table th:last-child,
+.jzy-table th:last-child {
+    border-top-right-radius: 12px;
+}
+
+/* Data cells: full values always visible; long text wraps at natural break points. */
+.jzy-chat-content table td,
+.jzy-table td {
+    padding: 9px 16px;
+    border-bottom: 1px solid #f1f3f4;
+    vertical-align: top;
+    color: #3c4043;
+    overflow-wrap: break-word;
+}
+
+.jzy-chat-content table td.jzy-td-compact,
+.jzy-table td.jzy-td-compact {
+    white-space: nowrap;
+}
+
+/* Allow wrapping only on cells with long prose (not short values) */
+.jzy-chat-content table td.jzy-td-wrap,
+.jzy-table td.jzy-td-wrap {
+    white-space: normal;
+    word-break: break-word;
+    min-width: 120px;
+}
+
+/* Right-align numeric-looking cells */
+.jzy-table td[data-align="right"],
+.jzy-chat-content table td[data-align="right"] {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Remove border on last row */
+.jzy-chat-content table tr:last-child td,
+.jzy-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Subtle zebra stripe */
+.jzy-chat-content table tbody tr:nth-child(even),
+.jzy-table tbody tr:nth-child(even) {
+    background: rgba(0, 0, 0, 0.015);
+}
+
+/* Row hover — gentle lift */
+.jzy-chat-content table tbody tr:hover,
+.jzy-table tbody tr:hover {
+    background: rgba(26, 115, 232, 0.04);
+    transition: background 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Inline code inside cells */
+.jzy-chat-content table code,
+.jzy-table code {
+    font-size: 0.75rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #f1f3f4;
+    border: 1px solid #e8eaed;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+}
+
+/* Table caption / label pill */
+.jzy-table-caption {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #5f6368;
+    margin-bottom: 6px;
+    padding: 2px 10px;
+    border-radius: 8px;
+    background: #f1f3f4;
+    letter-spacing: 0.2px;
+}
+
+/* Tag styling - Google Material chips inspired */
+.jzy-tag-user,
+.jzy-tag-agent,
+.jzy-tag-system,
+.jzy-tag-assistant {
+    border-radius: 16px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.jzy-tag-user {
+    background: rgba(255, 255, 255, 0.9);
+    color: #1a73e8;
+    border: 1px solid rgba(255, 255, 255, 1);
+    font-weight: 600;
+}
+
+.jzy-tag-agent,
+.jzy-tag-assistant {
+    background: rgba(52, 168, 83, 0.1);
+    color: #34a853;
+}
+
+.jzy-tag-system {
+    background: rgba(251, 188, 5, 0.1);
+    color: #fbbc05;
+}
+
+/* ── Agent avatar badge ────────────────────────────────────── */
+
+.jzy-agent-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: transparent;
+    margin-right: 6px;
+    vertical-align: middle;
+    flex-shrink: 0;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0.85;
+}
+
+.jzy-agent-avatar-img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.jzy-agent:hover .jzy-agent-avatar {
+    transform: scale(1.05);
+    opacity: 1;
+}
+
+/* Reference links */
+.jzy-chat-bubble .jzy-reference-link {
+    margin: 4px 2px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 20px;
+    background: rgba(26, 115, 232, 0.1);
+    color: #1a73e8;
+    font-weight: 500;
+    text-decoration: none;
+    padding: 6px 12px;
+    font-size: 0.875rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.jzy-chat-bubble .jzy-reference-link:hover {
+    background: rgba(26, 115, 232, 0.15);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(26, 115, 232, 0.2);
+}
+
+.jzy-chat-bubble .jzy-educational-link {
+    background: rgba(52, 168, 83, 0.1);
+    color: #34a853;
+    border-left: none;
+}
+
+.jzy-chat-bubble .jzy-educational-link:hover {
+    background: rgba(52, 168, 83, 0.15);
+}
+
+.jzy-chat-bubble .jzy-reference-icon {
+    margin-right: 6px;
+    font-size: 0.875rem;
+}
+
+/* (duplicate .jzy-table block removed — unified above) */
+
+/* ═══════════════════════════════════════════════════
+   Code Block Styling — Modern VS Code-inspired
+   ═══════════════════════════════════════════════════ */
+
+/* Code block wrapper (contains header + pre) */
+.jzy-code-wrapper {
+    position: relative;
+    margin: 1rem 0;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e8eaed;
+    background: #f8f9fa;
+}
+
+/* Language label header bar */
+.jzy-code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    background: #f1f3f4;
+    border-bottom: 1px solid #e8eaed;
+    font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #5f6368;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    user-select: none;
+}
+
+/* Copy button in header */
+.jzy-code-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #5f6368;
+    font-size: 0.72rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.jzy-code-copy-btn:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: #3c4043;
+}
+
+.jzy-code-copy-btn:active {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+/* The pre element inside code blocks */
+.jzy-code-block {
+    background: #f8f9fa;
+    color: #3c4043;
+    padding: 14px 16px;
+    margin: 0;
+    font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'SF Mono', 'Consolas', 'Monaco', monospace;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    tab-size: 4;
+}
+
+/* Override highlight.js default styles completely */
+.jzy-code-block .hljs,
+.jzy-code-block code.hljs,
+.jzy-chat-content .hljs {
+    background: transparent !important;
+    padding: 0 !important;
+    color: #3c4043;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+/* highlight.js token colors — Google-inspired light palette */
+.jzy-chat-content .hljs-keyword,
+.jzy-chat-content .hljs-selector-tag,
+.jzy-chat-content .hljs-built_in {
+    color: #1a73e8;
+}
+
+.jzy-chat-content .hljs-string,
+.jzy-chat-content .hljs-attr {
+    color: #0d652d;
+}
+
+.jzy-chat-content .hljs-number,
+.jzy-chat-content .hljs-literal {
+    color: #c5221f;
+}
+
+.jzy-chat-content .hljs-comment,
+.jzy-chat-content .hljs-doctag {
+    color: #9aa0a6;
+    font-style: italic;
+}
+
+.jzy-chat-content .hljs-function,
+.jzy-chat-content .hljs-title {
+    color: #7b3594;
+}
+
+.jzy-chat-content .hljs-type,
+.jzy-chat-content .hljs-class .hljs-title {
+    color: #e37400;
+}
+
+.jzy-chat-content .hljs-variable,
+.jzy-chat-content .hljs-template-variable {
+    color: #c5221f;
+}
+
+.jzy-chat-content .hljs-meta {
+    color: #5f6368;
+}
+
+/* Code block scrollbar */
+.jzy-code-block::-webkit-scrollbar {
+    height: 6px;
+}
+
+.jzy-code-block::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.jzy-code-block::-webkit-scrollbar-thumb {
+    background: #dadce0;
+    border-radius: 3px;
+}
+
+.jzy-code-block::-webkit-scrollbar-thumb:hover {
+    background: #bdc1c6;
+}
+
+/* Inline code — neutral palette (no red!) */
+.jzy-chat-content code:not(.hljs):not([class*="language-"]) {
+    background: #f1f3f4;
+    color: #3c4043;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'SF Mono', 'Consolas', 'Monaco', monospace;
+    font-size: 0.85em;
+    font-weight: 400;
+    border: 1px solid #e8eaed;
+    white-space: nowrap;
+}
+
+/* Inline code inside user bubbles (white on blue) */
+.jzy-user .jzy-chat-content code:not(.hljs):not([class*="language-"]) {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* ═══════════════════════════════════════════════════
+   Code Block Dark Mode
+   ═══════════════════════════════════════════════════ */
+[data-theme="dark"] .jzy-code-wrapper {
+    background: #1e1e1e;
+    border-color: #3c4043;
+}
+
+[data-theme="dark"] .jzy-code-header {
+    background: #2a2a2d;
+    border-bottom-color: #3c4043;
+    color: #9aa0a6;
+}
+
+[data-theme="dark"] .jzy-code-copy-btn {
+    color: #9aa0a6;
+}
+
+[data-theme="dark"] .jzy-code-copy-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #e8eaed;
+}
+
+[data-theme="dark"] .jzy-code-block {
+    background: #1e1e1e;
+    color: #d4d4d4;
+}
+
+[data-theme="dark"] .jzy-code-block .hljs,
+[data-theme="dark"] .jzy-code-block code.hljs,
+[data-theme="dark"] .jzy-chat-content .hljs {
+    color: #d4d4d4;
+}
+
+/* highlight.js dark token colors — VS Code Dark+ inspired */
+[data-theme="dark"] .jzy-chat-content .hljs-keyword,
+[data-theme="dark"] .jzy-chat-content .hljs-selector-tag,
+[data-theme="dark"] .jzy-chat-content .hljs-built_in {
+    color: #569cd6;
+}
+
+[data-theme="dark"] .jzy-chat-content .hljs-string,
+[data-theme="dark"] .jzy-chat-content .hljs-attr {
+    color: #ce9178;
+}
+
+[data-theme="dark"] .jzy-chat-content .hljs-number,
+[data-theme="dark"] .jzy-chat-content .hljs-literal {
+    color: #b5cea8;
+}
+
+[data-theme="dark"] .jzy-chat-content .hljs-comment,
+[data-theme="dark"] .jzy-chat-content .hljs-doctag {
+    color: #6a9955;
+    font-style: italic;
+}
+
+[data-theme="dark"] .jzy-chat-content .hljs-function,
+[data-theme="dark"] .jzy-chat-content .hljs-title {
+    color: #dcdcaa;
+}
+
+[data-theme="dark"] .jzy-chat-content .hljs-type,
+[data-theme="dark"] .jzy-chat-content .hljs-class .hljs-title {
+    color: #4ec9b0;
+}
+
+[data-theme="dark"] .jzy-chat-content .hljs-variable,
+[data-theme="dark"] .jzy-chat-content .hljs-template-variable {
+    color: #9cdcfe;
+}
+
+[data-theme="dark"] .jzy-chat-content .hljs-meta {
+    color: #9aa0a6;
+}
+
+/* Dark scrollbar */
+[data-theme="dark"] .jzy-code-block::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+[data-theme="dark"] .jzy-code-block::-webkit-scrollbar-thumb {
+    background: #5f6368;
+}
+
+[data-theme="dark"] .jzy-code-block::-webkit-scrollbar-thumb:hover {
+    background: #9aa0a6;
+}
+
+/* Dark inline code */
+[data-theme="dark"] .jzy-chat-content code:not(.hljs):not([class*="language-"]) {
+    background: #3c4043;
+    color: #e8eaed;
+    border-color: #5f6368;
+}
+
+/* ═══════════════════════════════════════════════════
+   Chat Bubble Dark Mode
+   ═══════════════════════════════════════════════════ */
+
+/* Agent bubble */
+[data-theme="dark"] .jzy-agent {
+    background: #292a2d;
+    color: #e8eaed;
+    border-color: #3c4043;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .jzy-agent .jzy-chat-content {
+    color: #e8eaed;
+}
+
+[data-theme="dark"] .jzy-agent .jzy-chat-meta {
+    color: #9aa0a6;
+}
+
+/* System bubble */
+[data-theme="dark"] .jzy-system {
+    background: linear-gradient(135deg, #3a2f00 0%, #332900 100%);
+    color: #fbbc05;
+    border-color: #5c4a00;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* User bubble — blue stays blue, just soften the shadow */
+[data-theme="dark"] .jzy-user {
+    box-shadow: 0 3px 12px rgba(26, 115, 232, 0.2);
+}
+
+/* AI disclaimer */
+[data-theme="dark"] .jzy-ai-disclaimer {
+    color: #9aa0a6;
+    border-top-color: #3c4043;
+}
+
+/* Headings, text, strong */
+[data-theme="dark"] .jzy-agent .jzy-chat-content h1,
+[data-theme="dark"] .jzy-agent .jzy-chat-content h2,
+[data-theme="dark"] .jzy-agent .jzy-chat-content h3 {
+    color: #e8eaed;
+}
+
+[data-theme="dark"] .jzy-agent .jzy-chat-content strong {
+    color: #e8eaed;
+}
+
+/* Links */
+[data-theme="dark"] .jzy-agent .jzy-chat-content a {
+    color: #8ab4f8;
+}
+
+/* ── Dark-mode tables ────────────────────────────── */
+[data-theme="dark"] .jzy-table-wrap {
+    background: #292a2d;
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+[data-theme="dark"] .jzy-table-wrap::-webkit-scrollbar-thumb {
+    background: #5f6368;
+}
+[data-theme="dark"] .jzy-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #9aa0a6;
+}
+
+[data-theme="dark"] .jzy-chat-content table th,
+[data-theme="dark"] .jzy-table th {
+    background: #303134;
+    color: #9aa0a6;
+    border-bottom-color: #3c4043;
+}
+
+[data-theme="dark"] .jzy-chat-content table td,
+[data-theme="dark"] .jzy-table td {
+    color: #e8eaed;
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .jzy-chat-content table tbody tr:nth-child(even),
+[data-theme="dark"] .jzy-table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+[data-theme="dark"] .jzy-chat-content table tbody tr:hover,
+[data-theme="dark"] .jzy-table tbody tr:hover {
+    background: rgba(138, 180, 248, 0.08);
+}
+
+[data-theme="dark"] .jzy-chat-content table code,
+[data-theme="dark"] .jzy-table code {
+    background: #3c4043;
+    color: #e8eaed;
+    border-color: #5f6368;
+}
+
+[data-theme="dark"] .jzy-table-caption {
+    background: #303134;
+    color: #9aa0a6;
+}
+
+/* Tags */
+[data-theme="dark"] .jzy-tag-agent,
+[data-theme="dark"] .jzy-tag-assistant {
+    background: rgba(129, 201, 149, 0.15);
+    color: #81c995;
+}
+
+[data-theme="dark"] .jzy-agent-avatar {
+    background: transparent;
+    opacity: 0.9;
+}
+
+[data-theme="dark"] .jzy-tag-system {
+    background: rgba(251, 188, 5, 0.15);
+    color: #fdd663;
+}
+
+/* Reference links */
+[data-theme="dark"] .jzy-chat-bubble .jzy-reference-link {
+    background: rgba(138, 180, 248, 0.15);
+    color: #8ab4f8;
+}
+
+[data-theme="dark"] .jzy-chat-bubble .jzy-reference-link:hover {
+    background: rgba(138, 180, 248, 0.25);
+    box-shadow: 0 2px 8px rgba(138, 180, 248, 0.2);
+}
+
+[data-theme="dark"] .jzy-chat-bubble .jzy-educational-link {
+    background: rgba(129, 201, 149, 0.15);
+    color: #81c995;
+}
+
+[data-theme="dark"] .jzy-chat-bubble .jzy-educational-link:hover {
+    background: rgba(129, 201, 149, 0.25);
+}
+
+/* Markdown tag links */
+[data-theme="dark"] .jzy-markdown a.tag {
+    background: rgba(138, 180, 248, 0.15);
+    color: #8ab4f8;
+}
+
+[data-theme="dark"] .jzy-markdown a.tag:hover {
+    background: rgba(138, 180, 248, 0.25);
+}
+
+/* Blockquotes */
+[data-theme="dark"] .jzy-markdown blockquote {
+    border-left-color: #8ab4f8;
+    background: rgba(138, 180, 248, 0.08);
+    color: #e8eaed;
+}
+
+/* Citations */
+[data-theme="dark"] .jzy-citation-list {
+    border-top-color: #3c4043;
+    color: #9aa0a6;
+}
+
+[data-theme="dark"] .jzy-agent .jzy-citation-list {
+    border-top-color: #3c4043;
+}
+
+[data-theme="dark"] .jzy-citation-link {
+    color: #8ab4f8;
+}
+
+/* Backend chart container */
+[data-theme="dark"] .backend-chart-container {
+    background-color: #303134 !important;
+}
+
+[data-theme="dark"] .backend-chart-container img {
+    border-color: #3c4043 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+[data-theme="dark"] .backend-chart-container figcaption {
+    color: #9aa0a6 !important;
+}
+
+/* Custom styling for markdown elements */
+.jzy-markdown a.tag {
+    background: rgba(26, 115, 232, 0.1);
+    color: #1a73e8;
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 0.75rem;
+    margin: 0 4px;
+    text-decoration: none;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.jzy-markdown a.tag:hover {
+    background: rgba(26, 115, 232, 0.15);
+}
+
+/* Blockquote styling */
+.jzy-markdown blockquote {
+    margin: 1.5rem 0;
+    padding: 16px 20px;
+    border-left: 4px solid #1a73e8;
+    background: rgba(26, 115, 232, 0.05);
+    border-radius: 0 8px 8px 0;
+    font-style: normal;
+    color: #3c4043;
+}
+
+.jzy-user .jzy-markdown blockquote {
+    border-left-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Citation styling */
+.jzy-citation-list {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e8eaed;
+    font-size: 0.875rem;
+    color: #5f6368;
+}
+
+.jzy-agent .jzy-citation-list {
+    border-top-color: #e8eaed;
+}
+
+.jzy-user .jzy-citation-list {
+    border-top-color: rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.jzy-citation-item {
+    margin: 8px 0;
+}
+
+.jzy-citation-link {
+    color: #1a73e8;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.jzy-user .jzy-citation-link {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.jzy-citation-link:hover {
+    text-decoration: underline;
+}
+
+/* Mobile responsive table styling */
+@media (max-width: 768px) {
+  .jzy-chat-content table,
+  .jzy-table {
+    font-size: 0.8rem;
+  }
+
+  .jzy-chat-content table th,
+  .jzy-chat-content table td,
+  .jzy-table th,
+  .jzy-table td {
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .jzy-chat-content table,
+  .jzy-table {
+    font-size: 0.75rem;
+  }
+
+  .jzy-chat-content table th,
+  .jzy-chat-content table td,
+  .jzy-table th,
+  .jzy-table td {
+    padding: 6px 8px;
+  }
+}
+
+/* Backend Chart Styling - Preserve Original Colors and Styling */
+.backend-chart-container {
+  /* Isolate the chart from global CSS */
+  all: initial;
+  display: block !important;
+  margin: 16px 0 !important;
+  text-align: center !important;
+  padding: 8px !important;
+  background-color: #fafafa !important;
+  border-radius: 8px !important;
+  
+  /* Prevent any color/filter modifications */
+  filter: none !important;
+  isolation: isolate !important;
+  color-scheme: normal !important;
+  
+  /* Reset any inherited styles */
+  font-family: inherit !important;
+  color: inherit !important;
+}
+
+.backend-chart-container img {
+  /* Preserve exact backend chart appearance */
+  max-width: 100% !important;
+  height: auto !important;
+  border-radius: 6px !important;
+  border: 1px solid #e0e0e0 !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+  display: block !important;
+  margin: 0 auto !important;
+  
+  /* Critical: Preserve backend colors and styling */
+  filter: none !important;
+  image-rendering: auto !important;
+  print-color-adjust: exact !important;
+  mix-blend-mode: normal !important;
+  isolation: isolate !important;
+  
+  /* Prevent React/CSS interference */
+  -webkit-filter: none !important;
+  -webkit-image-rendering: auto !important;
+  -webkit-print-color-adjust: exact !important;
+  
+  /* Firefox specific */
+  -moz-print-color-adjust: exact !important;
+  
+  /* Disable any transformations */
+  transform: none !important;
+  -webkit-transform: none !important;
+  -moz-transform: none !important;
+  
+  /* Preserve image quality */
+  image-resolution: from-image !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+
+.backend-chart-container figcaption {
+  font-size: 12px !important;
+  color: #666 !important;
+  margin-top: 8px !important;
+  font-style: italic !important;
+  line-height: 1.4 !important;
+  text-align: center !important;
+  font-family: inherit !important;
+}
+
+/* Override any global img styles that might interfere */
+.jzy-chat-content .backend-chart-container img,
+.jzy-agent .backend-chart-container img,
+.jzy-user .backend-chart-container img {
+  /* CRITICAL: Force original chart styling with complete filter reset */
+  filter: none !important;
+  opacity: 1 !important;
+  
+  /* Reset vendor-specific filters */
+  -webkit-filter: none !important;
+  -moz-filter: none !important;
+  
+  /* Prevent any color adjustments */
+  print-color-adjust: exact !important;
+  -webkit-print-color-adjust: exact !important;
+  -moz-print-color-adjust: exact !important;
+  
+  /* Disable blend modes that could affect colors */
+  mix-blend-mode: normal !important;
+  background-blend-mode: normal !important;
+  
+  /* Prevent any transformations */
+  transform: none !important;
+  -webkit-transform: none !important;
+  -moz-transform: none !important;
+  transform-style: flat !important;
+  
+  /* Force container isolation */
+  isolation: isolate !important;
+  contain: style layout paint !important;
+  
+  /* Preserve exact image rendering */
+  image-rendering: -webkit-optimize-contrast !important;
+  image-rendering: -moz-crisp-edges !important;
+  image-rendering: crisp-edges !important;
+  image-rendering: auto !important;
+  
+  /* Additional protection */
+  will-change: auto !important;
+  backface-visibility: visible !important;
+  perspective: none !important;
+  
+  /* Ensure no CSS animations affect the chart */
+  animation: none !important;
+  transition: none !important;
+  
+  /* Reset any potential filter effects */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Additional protection for matplotlib/seaborn charts */
+.backend-chart-container[data-chart-type*="matplotlib"] img,
+.backend-chart-container[data-chart-type*="seaborn"] img,
+.backend-chart-container[data-chart-type*="plotly"] img,
+.backend-chart-container img[alt*="matplotlib"],
+.backend-chart-container img[alt*="seaborn"],
+.backend-chart-container img[alt*="plotly"] {
+  /* Extra protection for specific backend chart libraries */
+  color-scheme: normal !important;
+}
+
+/* Chart interaction buttons */
+.backend-chart-container:hover .chart-actions {
+  opacity: 1 !important;
+}
+
+.chart-actions {
+  transition: opacity 0.2s ease-in-out;
+}
+
+.chart-action-button {
+  transition: all 0.2s ease-in-out;
+}
+
+.chart-action-button:hover {
+  background-color: rgba(255, 255, 255, 1) !important;
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Chart modal animations */
+.chart-modal {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.chart-modal img {
+  animation: zoomIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Modal overlay ensures proper stacking */
+.chart-fullscreen-overlay {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Responsive modal adjustments */
+@media (max-width: 768px) {
+  .chart-modal .chart-modal-buttons {
+    top: 10px !important;
+    right: 10px !important;
+  }
+  
+  .chart-modal .chart-modal-buttons button {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  
+  .chart-modal img {
+    max-height: 85vh !important;
+  }
+}

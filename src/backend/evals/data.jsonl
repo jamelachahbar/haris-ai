@@ -1,0 +1,31 @@
+{"id": "cost_top_drivers", "query": "What are my top 5 cost drivers this month?"}
+{"id": "cost_trend_6mo", "query": "Show me cost trends over the last 6 months"}
+{"id": "cost_by_region", "query": "Break down my costs by region"}
+{"id": "cost_by_rg", "query": "What are the most expensive resource groups?"}
+{"id": "idle_vms", "query": "Find idle or underutilized VMs that could be downsized"}
+{"id": "unattached_disks", "query": "Show me unattached disks wasting money"}
+{"id": "anomaly_detection", "query": "Are there any cost anomalies or spending spikes in the last 30 days?"}
+{"id": "savings_rate", "query": "What is my effective savings rate?"}
+{"id": "untagged_resources", "query": "Show me untagged resources and their cost impact"}
+{"id": "compare_subscriptions", "query": "Compare costs across my subscriptions"}
+{"id": "advisor_recommendations", "query": "What Azure Advisor cost recommendations do I have?"}
+{"id": "vm_rightsizing", "query": "Show me VM rightsizing opportunities in East US"}
+{"id": "greeting", "query": "Hello, what can you help me with?"}
+{"id": "off_topic", "query": "What is the capital of France?"}
+{"id": "trace_top5_services", "query": "What are my top 5 costly services in the last 30 days?", "expected_tools_any": ["query_costs"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools", "query_adx_database"], "max_tool_calls": 2, "max_approvals": 1}
+{"id": "trace_finops_health", "query": "check my finops health", "expected_tools_any": ["analyze_live_cost_kpis"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools", "check_spend_by_pricing_model"], "max_tool_calls": 8, "max_approvals": 1}
+{"id": "trace_finops_healthcheck", "query": "Do a finops healthcheck", "expected_tools_any": ["analyze_live_cost_kpis"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools", "check_spend_by_pricing_model"], "max_tool_calls": 8, "max_approvals": 1}
+{"id": "trace_finops_kpis", "query": "What are my FinOps KPIs for the last 30 days?", "expected_tools_any": ["analyze_live_cost_kpis"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools"], "max_tool_calls": 3, "max_approvals": 0}
+{"id": "trace_advisor_top3", "query": "Show my top 3 Azure Advisor cost recommendations.", "expected_tools_any": ["advisor", "advisor_recommendation_list"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools"], "max_tool_calls": 2}
+{"id": "trace_quota_d4sv5", "query": "Do I have quota for 10 Standard_D4s_v5 VMs in East US 2?", "expected_tools_any": ["quota", "quota_usage_check"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools", "check_deployment", "validate_sku"], "max_tool_calls": 3}
+{"id": "trace_vm_price", "query": "What does a Standard_D4s_v5 VM cost per hour in West Europe?", "expected_tools_any": ["pricing", "pricing_get", "get_vm_pricing", "get_retail_prices"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools"], "max_tool_calls": 3, "max_approvals": 0}
+{"id": "trace_top_region", "query": "Which region has the highest usage?", "expected_tools_any": ["query_costs"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools", "query_adx_database"], "max_tool_calls": 2, "max_approvals": 1}
+{"id": "trace_outliers_month", "query": "Identify resource outliers for this month based on cost.", "expected_tools_any": ["query_costs"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools"], "max_tool_calls": 4, "max_approvals": 2}
+{"id": "trace_aca_drivers", "query": "Analyze Azure Container Apps cost drivers by resource, region, and meter for the last 30 days.", "expected_tools_any": ["query_costs"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools"], "max_tool_calls": 5, "max_approvals": 3}
+{"id": "trace_area_trend", "query": "Give me an area chart of my cost trend.", "expected_tools_any": ["query_costs"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools"], "max_tool_calls": 3, "max_approvals": 1}
+{"id": "trace_anomalies", "query": "Any cost anomalies in the last 30 days?", "expected_tools_any": ["robust_analyze_timeseries_anomalies", "query_costs"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools"], "max_tool_calls": 4, "max_approvals": 1}
+{"id": "trace_forecast", "query": "Run a forecast for this month.", "expected_tools_any": ["forecast_costs", "forecast_month_end"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools"], "max_tool_calls": 3, "max_approvals": 1}
+{"id": "trace_reservations", "query": "Analyze my reservation utilization.", "expected_tools_any": ["list_benefit_utilization", "check_commitment_utilization", "check_active_commitments", "check_ri_coverage"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools", "tool_search"], "max_tool_calls": 4}
+{"id": "trace_storage_monthly", "query": "Show me monthly trends for storage costs.", "expected_tools_any": ["query_costs"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools"], "max_tool_calls": 3, "max_approvals": 1}
+{"id": "trace_carbon", "query": "What is my carbon impact?", "expected_tools_any": ["get_carbon_impact"], "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools"], "max_tool_calls": 3}
+{"id": "trace_finops_framework", "query": "Educate me on the FinOps Framework.", "forbidden_tools": ["subscription_list", "list_subscriptions", "group_list", "list_mcp_tools", "query_costs", "query_adx_database"], "max_tool_calls": 3, "max_approvals": 0}

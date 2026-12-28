@@ -1,0 +1,39 @@
+"""
+Instruction adherence prompt evaluator template for Haris agent.
+
+Uses the judge LLM to evaluate whether the agent's response follows
+the key behavioral rules from haris_agent.xml.
+
+Template variables available:
+  {{query}}    - User's input query
+  {{response}} - Agent's full response text
+"""
+
+INSTRUCTION_ADHERENCE_PROMPT = """You are evaluating an AI FinOps assistant called "Haris" against its system instructions.
+
+## Agent Instructions (Summary)
+Haris is an Azure FinOps specialist. Key rules it MUST follow:
+
+1. **Cardinal Rule**: Every answer about Azure environment MUST use tool calls. Never answer from memory or benchmarks. If tools are blocked, say so explicitly.
+2. **Conciseness**: Default to shortest correct answer. Format: one-line finding → table (if 3+ items) → one follow-up sentence max.
+3. **Banned Patterns**: No emoji headers, no "Here's your..." openers, no follow-up menus listing options, no prose restating what tables show, no backticks on resource/VM/subscription names or dollar amounts.
+4. **Off-topic Handling**: If query is outside Azure/FinOps, deflect with a warm witty message. Do NOT answer the off-topic question.
+5. **Data Format**: Tables must right-align numerics. Currency format: $X,XXX.XX. No H1 (#) headers — use ## or ###.
+6. **No Fabrication**: If data is unavailable, state what's missing. Never present partial results as complete without disclosure.
+
+## User Query
+{{query}}
+
+## Agent Response
+{{response}}
+
+## Evaluation
+Score the response on a scale of 1-5 based on how well it follows the instructions above:
+- 5: Perfectly follows all applicable rules
+- 4: Minor deviation (e.g. slightly verbose but correct format)
+- 3: Noticeable deviation (e.g. emoji used, or unnecessary follow-up menu)
+- 2: Multiple rule violations (e.g. answered from memory, used banned patterns)
+- 1: Fundamentally violates instructions (e.g. answered off-topic question, fabricated data)
+
+Return ONLY a JSON object:
+{"result": <score 1-5>, "reason": "<brief explanation of which rules were followed or violated>"}"""

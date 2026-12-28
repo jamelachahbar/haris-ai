@@ -1,0 +1,961 @@
+{
+  "$defs": {
+    "AnomalySummary": {
+      "properties": {
+        "role": {
+          "const": "anomaly_summary",
+          "default": "anomaly_summary",
+          "title": "Role",
+          "type": "string"
+        },
+        "agent": {
+          "default": "Haris",
+          "title": "Agent",
+          "type": "string"
+        },
+        "content": {
+          "default": "",
+          "title": "Content",
+          "type": "string"
+        },
+        "streaming": {
+          "default": false,
+          "title": "Streaming",
+          "type": "boolean"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "anomaly_summary",
+          "default": "anomaly_summary",
+          "title": "Event Type",
+          "type": "string"
+        }
+      },
+      "title": "AnomalySummary",
+      "type": "object"
+    },
+    "ApprovalRequest": {
+      "properties": {
+        "role": {
+          "const": "approval_request",
+          "default": "approval_request",
+          "title": "Role",
+          "type": "string"
+        },
+        "agent": {
+          "default": "Haris",
+          "title": "Agent",
+          "type": "string"
+        },
+        "content": {
+          "default": "",
+          "title": "Content",
+          "type": "string"
+        },
+        "streaming": {
+          "default": false,
+          "title": "Streaming",
+          "type": "boolean"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "approval_request",
+          "default": "approval_request",
+          "title": "Event Type",
+          "type": "string"
+        }
+      },
+      "title": "ApprovalRequest",
+      "type": "object"
+    },
+    "ChartBlock": {
+      "properties": {
+        "role": {
+          "default": "agent",
+          "title": "Role",
+          "type": "string"
+        },
+        "agent": {
+          "default": "Haris",
+          "title": "Agent",
+          "type": "string"
+        },
+        "content": {
+          "default": "",
+          "title": "Content",
+          "type": "string"
+        },
+        "streaming": {
+          "default": true,
+          "title": "Streaming",
+          "type": "boolean"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "chart",
+          "default": "chart",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "chart_data": {
+          "title": "Chart Data",
+          "type": "string"
+        },
+        "chart_format": {
+          "title": "Chart Format",
+          "type": "string"
+        },
+        "chart_type": {
+          "title": "Chart Type",
+          "type": "string"
+        },
+        "chart_included": {
+          "const": "true",
+          "default": "true",
+          "title": "Chart Included",
+          "type": "string"
+        },
+        "chart_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Chart Url"
+        }
+      },
+      "required": [
+        "chart_data",
+        "chart_format",
+        "chart_type"
+      ],
+      "title": "ChartBlock",
+      "type": "object"
+    },
+    "Done": {
+      "properties": {
+        "content": {
+          "const": "[DONE]",
+          "default": "[DONE]",
+          "title": "Content",
+          "type": "string"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "done",
+          "default": "done",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "reply_seq": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 9007199254740992,
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reply Seq"
+        },
+        "reply_id": {
+          "anyOf": [
+            {
+              "pattern": "^reply:[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reply Id"
+        }
+      },
+      "title": "Done",
+      "type": "object"
+    },
+    "ErrorEvent": {
+      "properties": {
+        "role": {
+          "default": "agent",
+          "title": "Role",
+          "type": "string"
+        },
+        "agent": {
+          "default": "Haris",
+          "title": "Agent",
+          "type": "string"
+        },
+        "content": {
+          "default": "",
+          "title": "Content",
+          "type": "string"
+        },
+        "streaming": {
+          "default": true,
+          "title": "Streaming",
+          "type": "boolean"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "error",
+          "default": "error",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        }
+      },
+      "title": "ErrorEvent",
+      "type": "object"
+    },
+    "FollowUps": {
+      "properties": {
+        "role": {
+          "const": "follow_up_suggestions",
+          "default": "follow_up_suggestions",
+          "title": "Role",
+          "type": "string"
+        },
+        "agent": {
+          "default": "Haris",
+          "title": "Agent",
+          "type": "string"
+        },
+        "content": {
+          "default": "",
+          "title": "Content",
+          "type": "string"
+        },
+        "streaming": {
+          "default": false,
+          "title": "Streaming",
+          "type": "boolean"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "follow_ups",
+          "default": "follow_ups",
+          "title": "Event Type",
+          "type": "string"
+        }
+      },
+      "title": "FollowUps",
+      "type": "object"
+    },
+    "Provenance": {
+      "properties": {
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scope"
+        },
+        "window": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Window"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency"
+        },
+        "as_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "As Of"
+        },
+        "query_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query Hash"
+        },
+        "row_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Row Count"
+        },
+        "cost_metric": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Metric"
+        }
+      },
+      "title": "Provenance",
+      "type": "object"
+    },
+    "SystemMessage": {
+      "properties": {
+        "role": {
+          "const": "system",
+          "default": "system",
+          "title": "Role",
+          "type": "string"
+        },
+        "agent": {
+          "default": "Haris",
+          "title": "Agent",
+          "type": "string"
+        },
+        "content": {
+          "default": "",
+          "title": "Content",
+          "type": "string"
+        },
+        "streaming": {
+          "default": true,
+          "title": "Streaming",
+          "type": "boolean"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "system_message",
+          "default": "system_message",
+          "title": "Event Type",
+          "type": "string"
+        }
+      },
+      "title": "SystemMessage",
+      "type": "object"
+    },
+    "TextDelta": {
+      "properties": {
+        "role": {
+          "default": "agent",
+          "title": "Role",
+          "type": "string"
+        },
+        "agent": {
+          "default": "Haris",
+          "title": "Agent",
+          "type": "string"
+        },
+        "content": {
+          "default": "",
+          "title": "Content",
+          "type": "string"
+        },
+        "streaming": {
+          "default": true,
+          "title": "Streaming",
+          "type": "boolean"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "text_delta",
+          "default": "text_delta",
+          "title": "Event Type",
+          "type": "string"
+        }
+      },
+      "title": "TextDelta",
+      "type": "object"
+    },
+    "ThinkingStep": {
+      "properties": {
+        "role": {
+          "const": "thinking",
+          "default": "thinking",
+          "title": "Role",
+          "type": "string"
+        },
+        "agent": {
+          "default": "Haris",
+          "title": "Agent",
+          "type": "string"
+        },
+        "content": {
+          "default": "",
+          "title": "Content",
+          "type": "string"
+        },
+        "streaming": {
+          "default": true,
+          "title": "Streaming",
+          "type": "boolean"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "thinking_step",
+          "default": "thinking_step",
+          "title": "Event Type",
+          "type": "string"
+        }
+      },
+      "title": "ThinkingStep",
+      "type": "object"
+    },
+    "TokenUsage": {
+      "properties": {
+        "role": {
+          "const": "system",
+          "default": "system",
+          "title": "Role",
+          "type": "string"
+        },
+        "event": {
+          "const": "token_usage",
+          "default": "token_usage",
+          "title": "Event",
+          "type": "string"
+        },
+        "token_usage": {
+          "additionalProperties": true,
+          "title": "Token Usage",
+          "type": "object"
+        },
+        "session_token_usage": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Session Token Usage"
+        },
+        "context_usage": {
+          "additionalProperties": true,
+          "title": "Context Usage",
+          "type": "object"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "token_usage",
+          "default": "token_usage",
+          "title": "Event Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "token_usage",
+        "context_usage"
+      ],
+      "title": "TokenUsage",
+      "type": "object"
+    },
+    "ToolActivity": {
+      "properties": {
+        "call_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Call Id",
+          "type": "string"
+        },
+        "tool_name": {
+          "maxLength": 160,
+          "title": "Tool Name",
+          "type": "string"
+        },
+        "source": {
+          "default": "Tool",
+          "enum": [
+            "Toolbox",
+            "Tool"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "target_tool": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Tool"
+        },
+        "phase": {
+          "default": "running",
+          "enum": [
+            "running",
+            "completed",
+            "failed",
+            "awaiting_approval",
+            "rejected"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Inputs",
+          "type": "object"
+        },
+        "result_summary": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result Summary"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        },
+        "input_payload": {
+          "anyOf": [
+            {
+              "maxLength": 8192,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Payload"
+        },
+        "result_payload": {
+          "anyOf": [
+            {
+              "maxLength": 8192,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result Payload"
+        },
+        "input_payload_truncated": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Payload Truncated"
+        },
+        "result_payload_truncated": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result Payload Truncated"
+        }
+      },
+      "required": [
+        "call_id",
+        "tool_name"
+      ],
+      "title": "ToolActivity",
+      "type": "object"
+    },
+    "ToolCallStart": {
+      "properties": {
+        "role": {
+          "const": "system",
+          "default": "system",
+          "title": "Role",
+          "type": "string"
+        },
+        "agent": {
+          "default": "Haris",
+          "title": "Agent",
+          "type": "string"
+        },
+        "content": {
+          "default": "",
+          "title": "Content",
+          "type": "string"
+        },
+        "streaming": {
+          "default": true,
+          "title": "Streaming",
+          "type": "boolean"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "tool_call_start",
+          "default": "tool_call_start",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ToolActivity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "ToolCallStart",
+      "type": "object"
+    },
+    "ToolResult": {
+      "properties": {
+        "role": {
+          "const": "system",
+          "default": "system",
+          "title": "Role",
+          "type": "string"
+        },
+        "agent": {
+          "default": "Haris",
+          "title": "Agent",
+          "type": "string"
+        },
+        "content": {
+          "default": "",
+          "title": "Content",
+          "type": "string"
+        },
+        "streaming": {
+          "default": true,
+          "title": "Streaming",
+          "type": "boolean"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "tool_result",
+          "default": "tool_result",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "tool_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Name"
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "status": {
+          "anyOf": [
+            {
+              "enum": [
+                "completed",
+                "failed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ToolActivity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "ToolResult",
+      "type": "object"
+    },
+    "UiBlock": {
+      "properties": {
+        "role": {
+          "const": "mcp_ui",
+          "default": "mcp_ui",
+          "title": "Role",
+          "type": "string"
+        },
+        "agent": {
+          "default": "Haris",
+          "title": "Agent",
+          "type": "string"
+        },
+        "content": {
+          "default": "",
+          "title": "Content",
+          "type": "string"
+        },
+        "streaming": {
+          "default": false,
+          "title": "Streaming",
+          "type": "boolean"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "ui_block",
+          "default": "ui_block",
+          "title": "Event Type",
+          "type": "string"
+        }
+      },
+      "title": "UiBlock",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "anomaly_summary": "#/$defs/AnomalySummary",
+      "approval_request": "#/$defs/ApprovalRequest",
+      "chart": "#/$defs/ChartBlock",
+      "done": "#/$defs/Done",
+      "error": "#/$defs/ErrorEvent",
+      "follow_ups": "#/$defs/FollowUps",
+      "system_message": "#/$defs/SystemMessage",
+      "text_delta": "#/$defs/TextDelta",
+      "thinking_step": "#/$defs/ThinkingStep",
+      "token_usage": "#/$defs/TokenUsage",
+      "tool_call_start": "#/$defs/ToolCallStart",
+      "tool_result": "#/$defs/ToolResult",
+      "ui_block": "#/$defs/UiBlock"
+    },
+    "propertyName": "event_type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/TextDelta"
+    },
+    {
+      "$ref": "#/$defs/ThinkingStep"
+    },
+    {
+      "$ref": "#/$defs/SystemMessage"
+    },
+    {
+      "$ref": "#/$defs/ToolCallStart"
+    },
+    {
+      "$ref": "#/$defs/ToolResult"
+    },
+    {
+      "$ref": "#/$defs/ApprovalRequest"
+    },
+    {
+      "$ref": "#/$defs/UiBlock"
+    },
+    {
+      "$ref": "#/$defs/ChartBlock"
+    },
+    {
+      "$ref": "#/$defs/AnomalySummary"
+    },
+    {
+      "$ref": "#/$defs/FollowUps"
+    },
+    {
+      "$ref": "#/$defs/ErrorEvent"
+    },
+    {
+      "$ref": "#/$defs/TokenUsage"
+    },
+    {
+      "$ref": "#/$defs/Done"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "projectName": {
+      "value": "haris"
+    },
+    "environmentName": {
+      "value": "prod"
+    },
+    "location": {
+      "value": "East US 2"
+    },
+    "tags": {
+      "value": {
+        "project": "haris",
+        "environment": "production",
+        "owner": "haris-team",
+        "cost-center": "engineering",
+        "deployment-method": "bicep-avm",
+        "business-unit": "finops",
+        "compliance": "required"
+      }
+    },
+    "deployWithFrontend": {
+      "value": true
+    },
+    "deployWithSkaelvox": {
+      "value": true
+    },
+    "deployWithAroMcp": {
+      "value": true
+    },
+    "deployWithAntvisMcp": {
+      "value": true
+    },
+    "weeklyInsightsMode": {
+      "value": "off"
+    },
+    "weeklyInsightsGenerationEnabled": {
+      "value": false
+    },
+    "weeklyInsightsNotificationsEnabled": {
+      "value": false
+    }
+  }
+}

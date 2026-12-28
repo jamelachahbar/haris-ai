@@ -1,0 +1,295 @@
+/* src/components/GuidedTour.css */
+
+/* ── Tour Tooltip ──────────────────────────────────────────── */
+
+.tour-tooltip {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 0;
+  max-width: 360px;
+  width: 340px;
+  font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow: hidden;
+  border: 1px solid rgba(232, 234, 237, 0.8);
+  animation: tourFadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes tourFadeIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Welcome step is wider */
+.tour-tooltip.tour-tooltip--welcome {
+  max-width: 420px;
+  width: 400px;
+}
+
+/* ── Header band ───────────────────────────────────────────── */
+
+.tour-tooltip__header {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 1rem 1.25rem 0.75rem;
+  background: linear-gradient(135deg, #e8f0fe 0%, #f0f4ff 100%);
+  border-bottom: 1px solid rgba(26, 115, 232, 0.1);
+}
+
+.tour-tooltip__logo {
+  height: 28px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.tour-tooltip__agent-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1a73e8;
+  letter-spacing: 0.01em;
+}
+
+.tour-tooltip__step-badge {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: #5f6368;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  padding: 0.125rem 0.5rem;
+  font-weight: 500;
+}
+
+/* ── Body ──────────────────────────────────────────────────── */
+
+.tour-tooltip__body {
+  padding: 1rem 1.25rem;
+}
+
+.tour-tooltip__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #3c4043;
+  margin: 0 0 0.5rem;
+  line-height: 1.35;
+}
+
+.tour-tooltip__content {
+  font-size: 0.875rem;
+  color: #5f6368;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ── Progress dots ─────────────────────────────────────────── */
+
+.tour-tooltip__progress {
+  display: flex;
+  gap: 5px;
+  padding: 0 1.25rem 0.75rem;
+  align-items: center;
+}
+
+.tour-tooltip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e8eaed;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tour-tooltip__dot--active {
+  background: #1a73e8;
+  width: 18px;
+  border-radius: 3px;
+}
+
+.tour-tooltip__dot--done {
+  background: #34a853;
+}
+
+/* ── Footer / Buttons ──────────────────────────────────────── */
+
+.tour-tooltip__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem 1rem;
+  border-top: 1px solid #f1f3f4;
+}
+
+.tour-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4375rem 1rem;
+  border-radius: 20px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: none;
+  line-height: 1;
+}
+
+.tour-btn--skip {
+  background: transparent;
+  color: #5f6368;
+  margin-right: auto;
+}
+
+.tour-btn--skip:hover {
+  color: #3c4043;
+  background: rgba(95, 99, 104, 0.08);
+}
+
+.tour-btn--back {
+  background: transparent;
+  color: #1a73e8;
+  border: 1px solid #dadce0;
+}
+
+.tour-btn--back:hover {
+  background: rgba(26, 115, 232, 0.06);
+  border-color: #1a73e8;
+}
+
+.tour-btn--next {
+  background: #1a73e8;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(26, 115, 232, 0.3);
+}
+
+.tour-btn--next:hover {
+  background: #1557b0;
+  box-shadow: 0 2px 8px rgba(26, 115, 232, 0.4);
+  transform: translateY(-1px);
+}
+
+.tour-btn--finish {
+  background: #34a853;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(52, 168, 83, 0.3);
+}
+
+.tour-btn--finish:hover {
+  background: #2d9044;
+  transform: translateY(-1px);
+}
+
+/* ── Joyride overlay overrides ─────────────────────────────── */
+
+.__floater.__floater__open {
+  filter: none !important;
+}
+
+/* Prevent Joyride from pushing page content */
+.react-joyride__overlay {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* Ensure spotlight doesn't cause layout shifts */
+.react-joyride__spotlight {
+  position: absolute;
+}
+
+/* Remove any default white backgrounds from Joyride internals */
+[data-react-joyride-portal] {
+  position: fixed;
+  z-index: 10000;
+}
+
+/* Force all Joyride portal children to use fixed positioning */
+[data-react-joyride-portal] > * {
+  position: fixed !important;
+}
+
+/* Prevent Joyride overlay from expanding document height */
+[data-react-joyride-portal] [data-type="overlay"],
+[data-react-joyride-portal] svg {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+}
+
+/* ── Dark mode ─────────────────────────────────────────────── */
+
+[data-theme="dark"] .tour-tooltip {
+  background: #292a2d;
+  border-color: #3c4043;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .tour-tooltip__header {
+  background: linear-gradient(135deg, #1a2742 0%, #1e2440 100%);
+  border-bottom-color: rgba(138, 180, 248, 0.12);
+}
+
+[data-theme="dark"] .tour-tooltip__agent-name {
+  color: #8ab4f8;
+}
+
+[data-theme="dark"] .tour-tooltip__step-badge {
+  background: rgba(0, 0, 0, 0.3);
+  color: #9aa0a6;
+}
+
+[data-theme="dark"] .tour-tooltip__title {
+  color: #e8eaed;
+}
+
+[data-theme="dark"] .tour-tooltip__content {
+  color: #9aa0a6;
+}
+
+[data-theme="dark"] .tour-tooltip__dot {
+  background: #3c4043;
+}
+
+[data-theme="dark"] .tour-tooltip__dot--active {
+  background: #8ab4f8;
+}
+
+[data-theme="dark"] .tour-tooltip__dot--done {
+  background: #81c995;
+}
+
+[data-theme="dark"] .tour-tooltip__footer {
+  border-top-color: #3c4043;
+}
+
+[data-theme="dark"] .tour-btn--skip {
+  color: #9aa0a6;
+}
+
+[data-theme="dark"] .tour-btn--skip:hover {
+  color: #e8eaed;
+  background: rgba(154, 160, 166, 0.1);
+}
+
+[data-theme="dark"] .tour-btn--back {
+  color: #8ab4f8;
+  border-color: #3c4043;
+}
+
+[data-theme="dark"] .tour-btn--back:hover {
+  background: rgba(138, 180, 248, 0.1);
+  border-color: #8ab4f8;
+}
+
+[data-theme="dark"] .tour-btn--next {
+  background: #1a73e8;
+}
+
+[data-theme="dark"] .tour-btn--finish {
+  background: #34a853;
+}

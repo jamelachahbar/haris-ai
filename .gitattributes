@@ -1,0 +1,7 @@
+# Shell scripts and container build files are executed inside Linux images.
+# Without these rules a Windows checkout (core.autocrlf=true) writes CRLF, the
+# shebang becomes "#!/bin/sh\r", and the container fails at startup with
+# "/docker-entrypoint.d/10-env-config.sh: not found".
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.Dockerfile text eol=lf

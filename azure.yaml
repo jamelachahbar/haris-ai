@@ -1,0 +1,239 @@
+# Azure Developer CLI configuration for Haris Backend Deployment
+# 
+# ======================================================================================
+# INFRASTRUCTURE PROVIDER SELECTION
+# ======================================================================================
+# Bicep is the supported deployment. Terraform is NOT supported yet: it lacks Cosmos DB
+# indexes and full-text search, the scheduled jobs and several settings.
+# See infra/README-terraform.md before trying it.
+#
+# ======================================================================================
+
+name: haris
+metadata:
+  template: haris-api@1.0.0
+
+# ======================================================================================
+# OPTION 1: TERRAFORM (NOT SUPPORTED YET, COMMENTED OUT)
+# ======================================================================================
+# For contributors only. To try it, comment out "OPTION 2: BICEP" below and uncomment
+# these lines.
+#
+#infra:
+#  provider: terraform
+#  path: infra
+#  outputs:
+#    containerRegistryLoginServer: containerRegistryLoginServer
+#    containerRegistryName: containerRegistryName
+#    containerAppFQDN: containerAppFQDN
+#    containerAppName: containerAppName
+#    weeklyDigestJobName: weeklyDigestJobName
+#    knownWeeklyDigestJobName: knownWeeklyDigestJobName
+#    weeklyInsightsJobsDeployed: weeklyInsightsJobsDeployed
+#    independentFinopsJobNames: independentFinopsJobNames
+#    knownIndependentFinopsJobNames: knownIndependentFinopsJobNames
+#    independentFinopsJobsDeployed: independentFinopsJobsDeployed
+#    AZURE_CONTAINER_REGISTRY_ENDPOINT: containerRegistryLoginServer
+#    AZURE_APPLICATION_INSIGHTS_CONNECTION_STRING: applicationInsightsConnectionString
+#    AZURE_APPLICATION_INSIGHTS_CONNECTION_STRING_BASE64: applicationInsightsConnectionStringBase64
+#    AZURE_CLIENT_ID: userManagedIdentityClientId
+#    AZURE_MCP_ENTRA_CLIENT_ID: azureMcpEntraClientId
+#    AZURE_RESOURCE_GROUP_NAME: resourceGroupName
+#    AZURE_SUBSCRIPTION_ID: AZURE_SUBSCRIPTION_ID
+#    PROJECT_ENDPOINT: projectEndpoint
+#    AI_SERVICES_NAME: aiFoundryAccountName
+#    FRONTEND_ORIGIN: frontendUrl
+#    AZURE_SPEECH_REGION: speechServiceRegion
+#    AZURE_SPEECH_ENDPOINT: speechServiceEndpoint
+#    AZURE_SPEECH_RESOURCE_ID: speechServiceResourceId
+
+# ======================================================================================
+# OPTION 2: BICEP (SUPPORTED, ACTIVE)
+# ======================================================================================
+# Use this for native Azure DSL, tighter Azure integration, and simpler syntax
+#
+infra:
+  provider: bicep
+  path: infra
+  module: main
+  outputs:
+    containerRegistryLoginServer: containerRegistryLoginServer
+    containerRegistryName: containerRegistryName
+    containerAppFQDN: containerAppFQDN
+    containerAppName: containerAppName
+    weeklyDigestJobName: weeklyDigestJobName
+    knownWeeklyDigestJobName: knownWeeklyDigestJobName
+    weeklyInsightsJobsDeployed: weeklyInsightsJobsDeployed
+    independentFinopsJobNames: independentFinopsJobNames
+    knownIndependentFinopsJobNames: knownIndependentFinopsJobNames
+    independentFinopsJobsDeployed: independentFinopsJobsDeployed
+    entraApiClientId: entraApiClientId
+    AZURE_CONTAINER_REGISTRY_ENDPOINT: containerRegistryLoginServer
+    AZURE_APPLICATION_INSIGHTS_CONNECTION_STRING: applicationInsightsConnectionString
+    AZURE_APPLICATION_INSIGHTS_CONNECTION_STRING_BASE64: applicationInsightsConnectionStringBase64
+    AZURE_CLIENT_ID: userManagedIdentityClientId
+    AZURE_RESOURCE_GROUP_NAME: resourceGroupName
+    AZURE_MCP_ENTRA_CLIENT_ID: azureMcpEntraClientId
+    AZURE_SUBSCRIPTION_ID: AZURE_SUBSCRIPTION_ID
+    PROJECT_ENDPOINT: projectEndpoint
+    AI_SERVICES_NAME: aiFoundryAccountName
+    FRONTEND_ORIGIN: frontendUrl
+    AZURE_SPEECH_REGION: speechServiceRegion
+    AZURE_SPEECH_ENDPOINT: speechServiceEndpoint
+    AZURE_SPEECH_RESOURCE_ID: speechServiceResourceId
+
+# ======================================================================================
+# Services configuration
+services:
+  api:
+    project: src/backend
+    language: py
+    host: containerapp
+    docker:
+      path: Dockerfile
+      remoteBuild: true
+      context: .
+      registry: ${AZURE_CONTAINER_REGISTRY_ENDPOINT}
+  ui:
+    project: frontend
+    dist: dist
+    language: js
+    host: containerapp
+    docker:
+      path: Dockerfile
+      remoteBuild: true
+      context: .
+      registry: ${AZURE_CONTAINER_REGISTRY_ENDPOINT}
+      buildArgs:
+        - VITE_APPINSIGHTS_CONNECTION_STRING_BASE64=${AZURE_APPLICATION_INSIGHTS_CONNECTION_STRING_BASE64}
+        - VITE_BACKEND_URL=https://${containerAppFQDN}
+    env:
+      VITE_APPINSIGHTS_CONNECTION_STRING: ${AZURE_APPLICATION_INSIGHTS_CONNECTION_STRING}
+      VITE_BACKEND_URL: https://${containerAppFQDN}
+
+# Hooks for deployment lifecycle
+hooks:
+  # Validate settings, then preserve the deployed UI image in local azd settings.
+  # No disposable Entra app or Graph permission probe: real Graph/ARM rights are
+  # still required by provisioning, including on repeat deployments.
+  preprovision:
+    windows:
+      shell: pwsh
+      continueOnError: false
+      run: |
+        # Settings check: prints what is on and stops on a contradiction (scripts/haris_settings.py).
+        python scripts\haris_settings.py check
+        if ($LASTEXITCODE -ne 0) { Write-Host "Fix the settings above with 'azd env set', then run azd up again."; exit 1 }
+        python scripts\preserve_ui_image.py
+        if ($LASTEXITCODE -ne 0) { throw "Could not preserve the deployed UI image." }
+    posix:
+      shell: sh
+      continueOnError: false
+      run: |
+        set -eu
+        python scripts/haris_settings.py check || { echo "Fix the settings above with 'azd env set', then run azd up again."; exit 1; }
+        python scripts/preserve_ui_image.py
+
+  predeploy:
+    windows:
+      shell: pwsh
+      run: |
+        Write-Host "Starting Haris pre-deployment setup..."
+        # No file copy needed; Docker context is src/backend
+        # Validate requirements file
+        if (Test-Path "src/backend/requirements/requirements.txt") {
+          Write-Host "Requirements file found"
+          $reqCount = (Get-Content "src/backend/requirements/requirements.txt" | Where-Object { $_.Trim() -ne "" -and -not $_.StartsWith("#") }).Count
+          Write-Host "Found $reqCount Python packages"
+        } else {
+          Write-Host "Requirements file not found"
+          exit 1
+        }
+        # Validate Dockerfile
+        if (Test-Path "src/backend/Dockerfile") {
+          Write-Host "Dockerfile found and ready for build"
+        } else {
+          Write-Host "Dockerfile not found in src/backend"
+          exit 1
+        }
+        Write-Host "Pre-deployment setup completed successfully!"
+    posix:
+      shell: sh
+      run: |
+        set -eu
+        echo "Starting Haris pre-deployment setup..."
+        # Docker context is src/backend; validate the locked inputs only.
+        for path in src/backend/Dockerfile src/backend/pyproject.toml src/backend/uv.lock; do
+          if [ ! -f "$path" ]; then
+            echo "Required build input not found: $path"
+            exit 1
+          fi
+        done
+        echo "Pre-deployment setup completed successfully!"
+        
+  # configure_foundry_toolbox.py is a no-op unless DEPLOY_FOUNDRY_TOOLBOX=true; when on it
+  # needs the Foundry azd extensions: azd ext install microsoft.foundry
+  postprovision:
+    windows:
+      shell: pwsh
+      continueOnError: false
+      run: |
+        python scripts\assign_haris_user_role.py
+        if ($LASTEXITCODE -ne 0) { throw "Could not assign Haris.User to the deployment user." }
+        python scripts\reconcile_weekly_insights_jobs.py
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python scripts\configure_foundry_toolbox.py
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    posix:
+      shell: sh
+      run: |
+        set -eu
+        python scripts/assign_haris_user_role.py
+        python scripts/reconcile_weekly_insights_jobs.py
+        python scripts/configure_foundry_toolbox.py
+
+  postdeploy:
+    windows:
+      shell: pwsh
+      run: |
+        # Full-template image PATCH preserves env/secretRefs and synchronizes
+        # provisioned evidence jobs too; it never starts a job execution.
+        python scripts\sync_finops_job_images.py
+        if ($LASTEXITCODE -ne 0) { throw "Could not synchronize FinOps Job images." }
+        Write-Host "Haris deployment completed successfully!"
+        Write-Host ""
+        Write-Host "Deployment Summary:"
+        Write-Host "===================="
+        Write-Host "API Endpoint: https://$Env:AZURE_CONTAINER_APP_FQDN"
+        Write-Host "Container Registry: $Env:AZURE_CONTAINER_REGISTRY_ENDPOINT"
+        Write-Host "Application Insights: Monitoring enabled"
+        Write-Host "Managed Identity: Configured for Azure service access"
+        Write-Host ""
+        Write-Host "Your Haris FinOps Assistant is now ready!"
+        Write-Host "API Documentation: https://$Env:AZURE_CONTAINER_APP_FQDN/docs"
+        Write-Host ""
+        Write-Host "Next Steps:"
+        Write-Host "- Configure your Azure subscriptions and permissions for cost analysis"
+        Write-Host "- Set up FinOps Hub data sources if using Azure Data Explorer"
+        Write-Host "- Test the API endpoints using the interactive documentation"
+    posix:
+      shell: sh
+      run: |
+        set -eu
+        python scripts/sync_finops_job_images.py
+        echo "🎉 Haris deployment completed successfully!"
+        echo ""
+        echo "📊 Deployment Summary:"
+        echo "===================="
+        echo "🌐 API Endpoint: https://$AZURE_CONTAINER_APP_FQDN"
+        echo "🐳 Container Registry: $AZURE_CONTAINER_REGISTRY_ENDPOINT"
+        echo "📈 Application Insights: Monitoring enabled"
+        echo "🔐 Managed Identity: Configured for Azure service access"
+        echo ""
+        echo "🚀 Your Haris API is now ready!"
+        echo "📖 API Documentation: https://$AZURE_CONTAINER_APP_FQDN/docs"
+        echo ""
+        echo "💡 Next Steps:"
+        echo "- Configure your Azure subscriptions and permissions for cost analysis"
+        echo "- Set up FinOps Hub data sources if using Azure Data Explorer"  
+        echo "- Test the API endpoints using the interactive documentation"

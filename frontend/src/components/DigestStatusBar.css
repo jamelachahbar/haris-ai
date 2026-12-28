@@ -1,0 +1,70 @@
+.digest-status__text {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.digest-status__secondary {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  color: var(--colorNeutralForeground3);
+}
+
+.digest-status__details {
+  display: block;
+  min-width: 0;
+  margin: 0.375rem 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--colorNeutralStroke2);
+}
+
+.digest-status__details > summary {
+  display: inline-block;
+  cursor: pointer;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1a73e8;
+}
+
+[data-theme="dark"] .digest-status__details > summary {
+  color: #8ab4f8;
+}
+
+.digest-status__details > summary:focus-visible {
+  outline: 0.125rem solid #1a73e8;
+  outline-offset: 0.125rem;
+}
+
+[data-theme="dark"] .digest-status__details > summary:focus-visible {
+  outline-color: #8ab4f8;
+}
+
+.digest-status__grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.digest-status__grid dt {
+  color: var(--colorNeutralForeground3);
+  font-weight: 600;
+}
+
+.digest-status__grid dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+.digest-status__note {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--colorNeutralForeground2);
+  max-width: 75ch;
+  overflow-wrap: anywhere;
+}

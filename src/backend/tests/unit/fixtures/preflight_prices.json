@@ -1,0 +1,210 @@
+{
+ "_comment": "Offline test fixture shaped like Azure Retail Prices API items. Amounts are test values, not current list prices.",
+ "items": [
+  {
+   "serviceName": "Azure Container Apps",
+   "productName": "Azure Container Apps",
+   "skuName": "Standard",
+   "meterName": "Standard vCPU Active Usage",
+   "unitOfMeasure": "1 Second",
+   "retailPrice": 2.21e-05,
+   "meterId": "aca-vcpu-active"
+  },
+  {
+   "serviceName": "Azure Container Apps",
+   "productName": "Azure Container Apps",
+   "skuName": "Standard",
+   "meterName": "Standard vCPU Idle Usage",
+   "unitOfMeasure": "1 Second",
+   "retailPrice": 2.8e-06,
+   "meterId": "aca-vcpu-idle"
+  },
+  {
+   "serviceName": "Azure Container Apps",
+   "productName": "Azure Container Apps",
+   "skuName": "Standard",
+   "meterName": "Standard Memory Active Usage",
+   "unitOfMeasure": "1 GiB Second",
+   "retailPrice": 2.8e-06,
+   "meterId": "aca-mem-active"
+  },
+  {
+   "serviceName": "Azure Container Apps",
+   "productName": "Azure Container Apps",
+   "skuName": "Standard",
+   "meterName": "Standard Memory Idle Usage",
+   "unitOfMeasure": "1 GiB Second",
+   "retailPrice": 2.8e-06,
+   "meterId": "aca-mem-idle"
+  },
+  {
+   "serviceName": "Azure Container Apps",
+   "productName": "Azure Container Apps",
+   "skuName": "Standard",
+   "meterName": "Standard Requests",
+   "unitOfMeasure": "1M",
+   "retailPrice": 0.37,
+   "meterId": "aca-req"
+  },
+  {
+   "serviceName": "Azure Container Apps",
+   "productName": "Azure Container Apps - Dedicated",
+   "skuName": "Dedicated",
+   "meterName": "Dedicated vCPU Active Usage",
+   "unitOfMeasure": "1 Hour",
+   "retailPrice": 0.08,
+   "meterId": "aca-ded"
+  },
+  {
+   "serviceName": "Container Registry",
+   "productName": "Container Registry",
+   "skuName": "Basic",
+   "meterName": "Basic Registry Unit",
+   "unitOfMeasure": "1/Day",
+   "retailPrice": 0.155,
+   "meterId": "acr-basic"
+  },
+  {
+   "serviceName": "Container Registry",
+   "productName": "Container Registry",
+   "skuName": "Standard",
+   "meterName": "Standard Registry Unit",
+   "unitOfMeasure": "1/Day",
+   "retailPrice": 0.618,
+   "meterId": "acr-std",
+   "isPrimaryMeterRegion": false
+  },
+  {
+   "serviceName": "Container Registry",
+   "productName": "Container Registry",
+   "skuName": "Premium",
+   "meterName": "Premium Registry Unit",
+   "unitOfMeasure": "1/Day",
+   "retailPrice": 1.545,
+   "meterId": "acr-prem"
+  },
+  {
+   "serviceName": "Log Analytics",
+   "productName": "Log Analytics",
+   "skuName": "Analytics Logs",
+   "meterName": "Analytics Logs Data Ingestion",
+   "unitOfMeasure": "1 GB",
+   "retailPrice": 2.39,
+   "meterId": "la-ingest"
+  },
+  {
+   "serviceName": "Log Analytics",
+   "productName": "Log Analytics",
+   "skuName": "Basic Logs",
+   "meterName": "Basic Logs Data Ingestion",
+   "unitOfMeasure": "1 GB",
+   "retailPrice": 0.52,
+   "meterId": "la-basic"
+  },
+  {
+   "serviceName": "Log Analytics",
+   "productName": "Log Analytics",
+   "skuName": "Analytics Logs",
+   "meterName": "Analytics Logs Data Retention",
+   "unitOfMeasure": "1 GB/Month",
+   "retailPrice": 0.1,
+   "meterId": "la-ret"
+  },
+  {
+   "serviceName": "Key Vault",
+   "productName": "Key Vault",
+   "skuName": "Standard",
+   "meterName": "Operations",
+   "unitOfMeasure": "10K",
+   "retailPrice": 0.029,
+   "meterId": "kv-ops",
+   "isPrimaryMeterRegion": false
+  },
+  {
+   "serviceName": "Foundry Models",
+   "productName": "Azure OpenAI",
+   "skuName": "gpt-5.4 Glbl",
+   "meterName": "gpt 5.4 Inp glbl Tokens",
+   "unitOfMeasure": "1M",
+   "retailPrice": 1.15,
+   "meterId": "gpt54-in"
+  },
+  {
+   "serviceName": "Foundry Models",
+   "productName": "Azure OpenAI",
+   "skuName": "gpt-5.4 Glbl",
+   "meterName": "gpt 5.4 Outp glbl Tokens",
+   "unitOfMeasure": "1M",
+   "retailPrice": 9.2,
+   "meterId": "gpt54-out"
+  },
+  {
+   "serviceName": "Foundry Models",
+   "productName": "Azure OpenAI",
+   "skuName": "gpt-5.4 Glbl",
+   "meterName": "gpt 5.4 cached Inp glbl Tokens",
+   "unitOfMeasure": "1M",
+   "retailPrice": 0.12,
+   "meterId": "gpt54-cached"
+  },
+  {
+   "serviceName": "Foundry Models",
+   "productName": "Azure OpenAI",
+   "skuName": "Provisioned Managed Global",
+   "meterName": "Provisioned Managed Global Unit",
+   "unitOfMeasure": "1 Hour",
+   "retailPrice": 0.92,
+   "meterId": "ptu-global"
+  },
+  {
+   "serviceName": "Azure Cosmos DB",
+   "productName": "Azure Cosmos DB",
+   "skuName": "RUs",
+   "meterName": "100 RU/s",
+   "unitOfMeasure": "1 Hour",
+   "retailPrice": 0.0074,
+   "meterId": "cosmos-ru",
+   "isPrimaryMeterRegion": false
+  },
+  {
+   "serviceName": "Virtual Machines",
+   "productName": "Virtual Machines Dsv5 Series",
+   "skuName": "D2s v5",
+   "armSkuName": "Standard_D2s_v5",
+   "meterName": "D2s v5",
+   "unitOfMeasure": "1 Hour",
+   "retailPrice": 0.089,
+   "meterId": "vm-d2s"
+  },
+  {
+   "serviceName": "Virtual Machines",
+   "productName": "Virtual Machines Dsv5 Series Windows",
+   "skuName": "D2s v5",
+   "armSkuName": "Standard_D2s_v5",
+   "meterName": "D2s v5",
+   "unitOfMeasure": "1 Hour",
+   "retailPrice": 0.17,
+   "meterId": "vm-d2s-win"
+  },
+  {
+   "serviceName": "Virtual Machines",
+   "productName": "Virtual Machines Dsv5 Series",
+   "skuName": "D2s v5 Spot",
+   "armSkuName": "Standard_D2s_v5",
+   "meterName": "D2s v5 Spot",
+   "unitOfMeasure": "1 Hour",
+   "retailPrice": 0.01,
+   "meterId": "vm-d2s-spot"
+  },
+  {
+   "serviceName": "Azure Cosmos DB",
+   "productName": "Azure Cosmos DB",
+   "skuName": "Free Tier",
+   "meterName": "100 RU/s",
+   "unitOfMeasure": "1/Hour",
+   "retailPrice": 0.0,
+   "meterId": "cosmos-free",
+   "isPrimaryMeterRegion": true
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+.jzy-anomaly-summary-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  gap: 16px;
+  padding: 10px 14px;
+  margin: 8px 0 12px 0;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    rgba(99, 102, 241, 0.08) 0%,
+    rgba(14, 165, 233, 0.08) 100%
+  );
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  font-size: 13px;
+}
+
+[data-theme="dark"] .jzy-anomaly-summary-banner {
+  background: linear-gradient(
+    135deg,
+    rgba(99, 102, 241, 0.16) 0%,
+    rgba(14, 165, 233, 0.16) 100%
+  );
+  border-color: rgba(165, 180, 252, 0.3);
+}
+
+.jzy-anomaly-summary-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 0 1 120px;
+  overflow-wrap: anywhere;
+}
+
+.jzy-anomaly-summary-slot .jzy-anomaly-summary-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  color: #4b5563;
+  opacity: 0.85;
+}
+
+[data-theme="dark"] .jzy-anomaly-summary-slot .jzy-anomaly-summary-label {
+  color: #cbd5e1;
+}
+
+.jzy-anomaly-summary-slot .jzy-anomaly-summary-value {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.jzy-anomaly-summary-slot .jzy-anomaly-summary-range {
+  font-size: 11px;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+.jzy-anomaly-summary-divider {
+  width: 1px;
+  align-self: stretch;
+  background-color: rgba(99, 102, 241, 0.25);
+}
+
+[data-theme="dark"] .jzy-anomaly-summary-divider {
+  background-color: rgba(165, 180, 252, 0.3);
+}
+
+/* ── Markdown table affordances added by ChatBubble overrides ────── */
+.jzy-driver-share-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 100px;
+}
+
+.jzy-driver-share-bar .jzy-driver-share-track {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background-color: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+  min-width: 60px;
+}
+
+.jzy-driver-share-bar .jzy-driver-share-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #6366f1 0%, #0ea5e9 100%);
+  border-radius: 4px;
+}
+
+.jzy-driver-share-bar .jzy-driver-share-label {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 12px;
+  min-width: 38px;
+  text-align: right;
+}
+
+.correlated-change {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: rgba(14, 165, 233, 0.12);
+  color: #0369a1;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+[data-theme="dark"] .correlated-change {
+  background-color: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}

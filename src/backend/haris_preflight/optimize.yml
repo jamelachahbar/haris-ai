@@ -1,0 +1,202 @@
+# Optimisation rules for `haris-preflight scan` and `fix`.
+#
+# Each rule matches resources by type and a `when` expression (the same expression
+# language as the price catalog). The saving is never written here: the resource is
+# re-priced with the change applied, so every saving has the same evidence as the
+# rest of the report.
+#
+#   stage:  any     -> applies in every environment
+#           nonprod -> only in environments that are not production; the fix must land
+#                      in that environment's parameters, never in a value prod shares
+#   set:    ARM property path -> new value (an expression)
+#   keys:   names the value may have in Bicep (AVM module arguments first), used to
+#           find the line to change
+#   advisory: true -> reported with its saving, but never patched automatically
+
+- id: acr-premium-to-standard
+  group: Use Standard container registries
+  title: Use Standard for {name}
+  type: microsoft.containerregistry/registries
+  stage: any
+  when: lower(p('sku.name', '')) == 'premium' and not exists('microsoft.containerregistry/registries/replications')
+  set: {sku.name: "'Standard'"}
+  keys: [acrSku, skuName, sku, name]
+  detail: Premium is only needed for geo-replication, private endpoints, content trust or higher throughput.
+  tradeoff: Check that no private endpoint, replica or content-trust policy depends on Premium.
+
+- id: vm-previous-generation
+  group: Move VMs to the v5 generation
+  title: Move {name} to the v5 generation
+  type: microsoft.compute/virtualmachines
+  stage: any
+  when: re(p('hardwareProfile.vmSize', ''), '^Standard_[DEF][0-9]+[a-z]*_v[34]$') is not none
+  set: {hardwareProfile.vmSize: "re(p('hardwareProfile.vmSize'), '^(.*)_v[34]$', 1) + '_v5'"}
+  keys: [vmSize, size]
+  detail: Same vCPU and memory on a newer generation at a lower hourly rate.
+  tradeoff: Resizing restarts the VM; check the v5 size is available in the region and within quota.
+
+- id: vmss-previous-generation
+  group: Move scale sets to the v5 generation
+  title: Move {name} to the v5 generation
+  type: microsoft.compute/virtualmachinescalesets
+  stage: any
+  when: re(p('sku.name', ''), '^Standard_[DEF][0-9]+[a-z]*_v[34]$') is not none
+  set: {sku.name: "re(p('sku.name'), '^(.*)_v[34]$', 1) + '_v5'"}
+  keys: [skuName, vmSize, name]
+  detail: Same vCPU and memory on a newer generation at a lower hourly rate.
+  tradeoff: Instances are reimaged on the new size; roll it out with the scale set's upgrade policy.
+
+- id: sql-hybrid-benefit
+  group: Apply Azure Hybrid Benefit to SQL
+  title: Apply Azure Hybrid Benefit to {name}
+  type: [microsoft.sql/servers/databases, microsoft.sql/servers/elasticpools, microsoft.sql/managedinstances]
+  stage: any
+  when: lower(p('sku.tier', 'GeneralPurpose')) in ['generalpurpose', 'businesscritical'] and not has(p('sku.name', ''), '_s_') and lower(p('properties.licenseType', 'LicenseIncluded')) != 'baseprice'
+  set: {properties.licenseType: "'BasePrice'"}
+  keys: [licenseType]
+  detail: The SQL licence line disappears when you bring SQL Server licences with Software Assurance.
+  tradeoff: Only valid if the organisation owns enough SQL Server core licences with Software Assurance.
+
+- id: log-retention-nonprod
+  group: Keep log retention at 30 days outside production
+  title: Keep {name} at 30 days retention outside production
+  type: microsoft.operationalinsights/workspaces
+  stage: nonprod
+  when: num(p('properties.retentionInDays', 30), 30) > 31
+  set: {properties.retentionInDays: "30"}
+  keys: [dataRetention, retentionInDays]
+  detail: Interactive retention beyond 31 days is billed per GB-month.
+  tradeoff: Older logs from this environment are gone; use archive or export if anything must be kept.
+
+- id: scale-to-zero-nonprod
+  group: Let container apps scale to zero outside production
+  title: Let {name} scale to zero outside production
+  type: microsoft.app/containerapps
+  stage: nonprod
+  when: num(p('properties.template.scale.minReplicas', 0), 0) >= 1
+  set: {properties.template.scale.minReplicas: "0"}
+  keys: [scaleMinReplicas, minReplicas]
+  detail: Minimum replicas keep containers running all month, also when nobody uses the environment.
+  tradeoff: The first request after an idle period waits for a cold start of a few seconds.
+
+- id: storage-redundancy-nonprod
+  group: Use locally redundant storage outside production
+  title: Use locally redundant storage for {name} outside production
+  type: microsoft.storage/storageaccounts
+  stage: nonprod
+  when: upper(after(p('sku.name', ''), '_')) in ['GRS', 'RAGRS', 'GZRS', 'RAGZRS']
+  set: {sku.name: "before(p('sku.name'), '_') + '_LRS'"}
+  keys: [skuName, storageAccountType, sku, name]
+  detail: Geo-redundant capacity costs about twice locally redundant capacity.
+  tradeoff: Data in this environment is no longer copied to a second region.
+
+- id: firewall-premium-nonprod
+  group: Use Firewall Standard outside production
+  title: Use Firewall Standard for {name} outside production
+  type: microsoft.network/azurefirewalls
+  stage: nonprod
+  when: lower(p('properties.sku.tier', '')) == 'premium'
+  set: {properties.sku.tier: "'Standard'"}
+  keys: [azureSkuTier, skuTier, tier]
+  detail: Premium adds TLS inspection, IDPS and URL categories on top of Standard.
+  tradeoff: Tests that rely on TLS inspection or IDPS behave differently from production.
+
+- id: bastion-basic-nonprod
+  group: Use Bastion Basic outside production
+  title: Use Bastion Basic for {name} outside production
+  type: microsoft.network/bastionhosts
+  stage: nonprod
+  when: lower(p('sku.name', 'Basic')) in ['standard', 'premium']
+  set: {sku.name: "'Basic'"}
+  keys: [skuName, sku, name]
+  detail: Basic covers browser RDP/SSH to VMs in the same network.
+  tradeoff: No native-client access, shareable links, IP-based connections or extra scale units.
+
+- id: aks-free-tier-nonprod
+  group: Use the AKS Free tier outside production
+  title: Use the AKS Free tier for {name} outside production
+  type: microsoft.containerservice/managedclusters
+  stage: nonprod
+  when: lower(p('sku.tier', 'Free')) in ['standard', 'premium']
+  set: {sku.tier: "'Free'"}
+  keys: [skuTier, tier]
+  detail: The Standard tier only adds the uptime SLA for the control plane.
+  tradeoff: No financially backed SLA on the API server; fine for dev and test clusters.
+
+- id: database-ha-nonprod
+  group: Turn off database high availability outside production
+  title: Turn off high availability for {name} outside production
+  type: [microsoft.dbforpostgresql/flexibleservers, microsoft.dbformysql/flexibleservers]
+  stage: nonprod
+  when: lower(p('properties.highAvailability.mode', 'Disabled')) in ['zoneredundant', 'samezone']
+  set: {properties.highAvailability.mode: "'Disabled'"}
+  keys: [highAvailability, mode]
+  detail: High availability runs a second, standby server with its own storage.
+  tradeoff: A zone or host failure takes this environment's database offline until it recovers.
+
+- id: apim-developer-nonprod
+  group: Use API Management Developer outside production
+  title: Use the Developer tier for {name} outside production
+  type: microsoft.apimanagement/service
+  stage: nonprod
+  when: lower(p('sku.name', 'Developer')) in ['basic', 'standard', 'premium']
+  set: {sku.name: "'Developer'"}
+  keys: [sku, skuName, name]
+  detail: The Developer tier has the full classic feature set without an SLA.
+  tradeoff: No SLA and a single unit; changing between classic tiers can take up to an hour.
+
+- id: disk-standard-ssd-nonprod
+  group: Use Standard SSD disks outside production
+  title: Use Standard SSD for {name} outside production
+  type: microsoft.compute/disks
+  stage: nonprod
+  when: lower(before(p('sku.name', ''), '_')) == 'premium'
+  set: {sku.name: "'StandardSSD_' + after(p('sku.name'), '_')"}
+  keys: [storageAccountType, skuName, sku, name]
+  detail: Standard SSD is enough for most dev and test workloads.
+  tradeoff: Lower IOPS and throughput limits per disk.
+
+- id: redis-premium-nonprod
+  title: Use Redis Standard for {name} outside production
+  type: microsoft.cache/redis
+  stage: nonprod
+  advisory: true
+  when: lower(p('properties.sku.name', '')) == 'premium' and num(p('properties.shardCount', 1), 1) <= 1
+  set: {properties.sku.name: "'Standard'", properties.sku.family: "'C'"}
+  keys: [skuName]
+  detail: Premium adds clustering, persistence and VNet injection.
+  tradeoff: Changing between Premium and Standard needs a new cache; pick the C size that fits the memory.
+
+- id: sql-business-critical-nonprod
+  title: Use General Purpose for {name} outside production
+  type: [microsoft.sql/servers/databases, microsoft.sql/managedinstances]
+  stage: nonprod
+  advisory: true
+  when: lower(p('sku.tier', '')) == 'businesscritical'
+  set: {sku.tier: "'GeneralPurpose'", sku.name: "'GP_' + after(p('sku.name', 'BC_Gen5'), 'BC_')"}
+  keys: [skuName]
+  detail: Business Critical runs extra replicas on local SSD for latency and availability.
+  tradeoff: Higher storage latency and no readable secondary.
+
+- id: ddos-plan-nonprod
+  title: Share the production DDoS plan instead of {name}
+  type: microsoft.network/ddosprotectionplans
+  stage: nonprod
+  advisory: true
+  when: true
+  set: {}
+  keys: []
+  detail: One DDoS Network Protection plan covers up to 100 public IPs across subscriptions in the tenant.
+  tradeoff: Link this environment's virtual networks to the shared plan, or leave them on the free infrastructure protection.
+  saving: all
+
+- id: ptu-reservation
+  title: Reserve PTUs for {name}
+  type: microsoft.cognitiveservices/accounts/deployments
+  stage: any
+  advisory: true
+  when: has(p('sku.name', ''), 'provisioned')
+  set: {}
+  keys: []
+  detail: The hourly PTU rate is the most expensive way to run provisioned throughput; monthly or yearly reservations cost less for steady load.
+  tradeoff: A reservation is a commitment; size it from observed utilisation.

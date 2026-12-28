@@ -1,0 +1,63 @@
+# Haris Preflight cost policy: read by .github/workflows/preflight-pr.yml (every PR) and preflight-scan.yml (weekly)
+# that touches infra/. See docs/operations/preflight.md.
+version: 1
+
+template: infra/main.bicep   # compiled with `az bicep build`; a plan.json/ARM JSON also works
+currency: USD                # matches HarisDemoBudget and Azure billing
+region: eastus2              # used when a location is only known at deployment time
+
+# Each environment is priced from its own parameters file and diffed against the
+# target branch. Thresholds are on the monthly *change*; the budget is on the total.
+environments:
+  prod:
+    parameters: infra/environments/main.parameters.prod.json
+    review_threshold_monthly: 100   # PRs adding more than this per month need a cost owner
+    review_threshold_percent: 15
+    # budget_monthly: 1200          # optional per-environment cap on the template total
+  dev:
+    parameters: infra/environments/main.parameters.json
+    review_threshold_monthly: 50
+    # budget_monthly: 300
+
+# The Azure budget this repo deploys into. A PR is checked as "forecast spend + this PR's
+# monthly change" against the budget's own alert thresholds. Without a forecast the check
+# reports the change but does not compare it; Tier 2 (read-only identity) reads both numbers
+# from Azure on every run. Real spend is not published here.
+budget:
+  name: HarisDemoBudget
+  scope: subscription
+  amount: 3750
+  currency: USD
+  # forecast_monthly: 1800      # Azure forecast for the current month
+  # actual_monthly: 900         # month-to-date actual spend
+  # as_of: 2026-01-15           # date of the two numbers above
+  review_at_percent: 80         # first actual-spend alert
+  over_at_percent: 100          # forecast alert
+  environments: [prod]          # environments that deploy into this subscription
+
+review:
+  label: cost-review          # added when a PR needs review
+  approval_label: cost-approved
+  mode: warn                  # warn: label + comment only · block: failing status until cost-approved
+
+report:
+  changes: diff               # diff: coloured +/- block · table: one row per resource
+
+# Usage assumptions for usage-based meters. Keys match a module name, a
+# deployment name, a resource name or `type:<arm type>`. Every number used
+# appears in the report as "assumed", so reviewers can challenge it.
+# Uncomment and set values that reflect your workload; without them these
+# resources are listed as "not priced" rather than guessed.
+usage: {}
+#  logAnalytics:
+#    ingestion_gb_per_day: 1
+#  keyVault:
+#    operations_per_month: 100000
+#  aiFoundry:
+#    input_tokens_per_day: 2000000
+#    output_tokens_per_day: 200000
+#  containerAppAPI:
+#    active_ratio: 0.6        # share of the month replicas are actively serving
+#  speechService:
+#    monthly: 20              # owner-provided estimate for per-request services
+#    note: transcription for voice mode

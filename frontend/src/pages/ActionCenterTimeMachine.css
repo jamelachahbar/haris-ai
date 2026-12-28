@@ -1,0 +1,113 @@
+.action-time-machine { flex-shrink: 0; min-width: 0; padding-block: 0.5rem 1.5rem; color: var(--colorNeutralForeground1); }
+.time-machine-heading, .time-machine-controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.time-machine-heading h2 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+.time-machine-heading p { font-size: 0.8125rem; color: var(--colorNeutralForeground2); margin: 0.375rem 0 0; }
+.time-machine-heading-actions { display: flex; align-items: center; gap: 0.25rem; }
+.time-machine-heading { margin-bottom: 1rem; }
+.time-machine-evidence-caption { color: var(--colorNeutralForeground2); font-size: 0.75rem; margin: 1rem 0 0; }
+.time-machine-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  margin: 0;
+  padding: clamp(1rem, 2vw, 2rem);
+  border: 0;
+  overflow: auto;
+  background: var(--colorNeutralBackground1);
+  box-shadow: 0 0 0 100vmax var(--colorNeutralBackground1);
+}
+.time-machine-fullscreen .time-machine-track { max-height: 50dvh; min-height: 12rem; }
+.time-machine-fullscreen .time-machine-evidence { max-width: 100%; }
+.time-machine-coverage, .time-machine-evidence p, .time-machine-paging { font-size: 0.8125rem; color: var(--colorNeutralForeground2); line-height: 1.6; overflow-wrap: anywhere; }
+.time-machine-date { display: flex; flex-direction: column; gap: 0.375rem; font-size: 0.8125rem; }
+.time-machine-date strong { font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.time-machine-date time { color: var(--colorNeutralForeground2); font-variant-numeric: tabular-nums; }
+.time-machine-buttons { display: flex; gap: 0.375rem; flex-wrap: wrap; align-items: end; }
+.time-machine-buttons button { min-width: 2.25rem; height: 2.25rem; border-radius: 6px; }
+.time-machine-jump { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.6875rem; color: var(--colorNeutralForeground2); }
+.time-machine-jump input { box-sizing: border-box; min-width: 0; max-width: 100%; height: 2.25rem; font: inherit; font-size: 0.8125rem; padding: 0.375rem; border: 1px solid var(--colorNeutralStroke1); border-radius: 6px; background: var(--colorNeutralBackground1); color: var(--colorNeutralForeground1); }
+.time-machine-range-context { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.75rem 0; font-size: 0.75rem; color: var(--colorNeutralForeground2); }
+.time-machine-empty-window { padding: 1rem; text-align: center; background: var(--colorNeutralBackground2); }
+.time-machine-key { margin-block: 0.75rem; font-size: 0.75rem; color: var(--colorNeutralForeground2); }
+.time-machine-key summary { cursor: pointer; }
+.time-machine-key .time-machine-legend { margin: 0.75rem 0 0; }
+.time-machine-slider { margin-block: 0.75rem; }
+.time-machine-slider > div { display: flex; justify-content: space-between; gap: 1rem; color: var(--colorNeutralForeground2); font-size: 0.6875rem; font-variant-numeric: tabular-nums; }
+.time-machine-range { display: block; width: 100%; height: 2rem; margin: 0; accent-color: var(--haris-action-primary, #1a73e8); }
+.time-machine-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 1rem; font-size: 0.75rem; }
+.time-machine-legend span { display: inline-flex; align-items: center; gap: 0.375rem; }
+.time-machine-legend svg { width: 1rem; height: 1rem; }
+.time-machine-proposed { color: var(--haris-action-primary, #1a73e8); }
+.time-machine-approved { color: var(--colorBrandForeground1); }
+.time-machine-approval-withdrawn { color: var(--colorPaletteDarkOrangeForeground1, #da3b01); }
+.time-machine-executed { color: var(--colorPaletteTealForeground2, #008272); }
+.time-machine-external-handoff { color: var(--colorPalettePurpleForeground2, #5c2e91); }
+.time-machine-measured { color: var(--colorPaletteGreenForeground2, #107c10); }
+.time-machine-rejected { color: var(--colorPaletteMarigoldForeground2, #986f0b); }
+.time-machine-track { width: 100%; max-width: 100%; max-height: 24rem; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; border-block: 1px solid var(--colorNeutralStroke2); cursor: grab; scrollbar-width: thin; }
+.time-machine-track:active { cursor: grabbing; }
+.time-machine-grid { width: 100%; min-width: 1004px; }
+.time-machine-ticks, .time-machine-lane { display: grid; grid-template-columns: var(--time-machine-label-width, 220px) minmax(784px, 1fr); }
+.time-machine-ticks { height: 3.75rem; font-size: 0.6875rem; color: var(--colorNeutralForeground2); position: sticky; top: 0; z-index: 5; background: var(--colorNeutralBackground1); }
+.time-machine-ticks > span { padding: 1rem 0.75rem; position: sticky; left: 0; background: var(--colorNeutralBackground1); z-index: 3; }
+.time-machine-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.time-machine-calendar button { min-width: 0; border: 1px solid transparent; border-radius: 8px; background: transparent; color: inherit; font: inherit; padding: 0; cursor: pointer; }
+.time-machine-calendar button:hover { background: var(--colorNeutralBackground3); }
+.time-machine-calendar time { min-width: 0; height: 3.75rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; white-space: nowrap; border-radius: 8px; }
+.time-machine-calendar time strong { font-size: 1.25rem; font-weight: 600; }
+.time-machine-calendar .time-machine-selected-day { z-index: 2; color: var(--colorBrandForeground1); background: var(--colorBrandBackground2); border: 1px solid var(--colorBrandStroke2); }
+.time-machine-lane { min-height: 8rem; border-top: 1px solid var(--colorNeutralStroke2); }
+.time-machine-lane-label { display: flex; flex-direction: column; justify-content: center; gap: 0.375rem; padding: 0.75rem; position: sticky; left: 0; z-index: 3; background: var(--colorNeutralBackground1); overflow-wrap: anywhere; font-size: 0.75rem; }
+.time-machine-lane-icon { width: 1.25rem; height: 1.25rem; color: var(--colorPaletteTealForeground2); }
+.time-machine-lane-label .time-machine-resource-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.time-machine-coverage, .time-machine-diagnostics { font-size: 0.75rem; margin-block: 0.75rem; color: var(--colorNeutralForeground2); }
+.time-machine-diagnostics pre { max-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.time-machine-coverage summary, .time-machine-diagnostics summary { cursor: pointer; }
+.time-machine-lane-label span { font-size: 0.6875rem; color: var(--colorNeutralForeground3); }
+.time-machine-lane-label strong { font-size: 0.875rem; }
+.time-machine-lane-label .time-machine-resource-name { color: var(--colorNeutralForeground1); font-size: 0.8125rem; }
+.time-machine-lane-events { position: relative; }
+.time-machine-dayline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--colorNeutralStroke2); pointer-events: none; }
+.time-machine-cutoff { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--haris-action-primary, #1a73e8); opacity: 0.7; pointer-events: none; z-index: 1; }
+.time-machine-path { position: absolute; top: 3.5rem; height: 0; border-top: 2px solid var(--colorPaletteTealForeground2, #008272); pointer-events: none; }
+.time-machine-path-later { border-top-style: dashed; border-color: var(--colorNeutralStroke1); }
+.time-machine-event { position: absolute; top: 3.5rem; width: 40px; height: 40px; padding: 0.375rem; display: grid; place-items: center; transform: translate(-50%, -50%); background: var(--colorNeutralBackground1); border: 2px solid currentColor; border-radius: 50%; cursor: pointer; font: inherit; }
+.time-machine-event svg { width: 1.25rem; height: 1.25rem; }
+.time-machine-cluster { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0.75rem 1rem; border-top: 1px solid var(--colorNeutralStroke2); display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.time-machine-cluster button { display: flex; align-items: center; gap: 0.5rem; font: inherit; font-size: 0.75rem; padding: 0.5rem; border: 1px solid var(--colorNeutralStroke2); border-radius: 4px; background: var(--colorNeutralBackground1); color: var(--colorNeutralForeground1); cursor: pointer; }
+.time-machine-cluster svg { width: 1rem; height: 1rem; }
+.time-machine-cluster-panel { min-width: 0; max-width: 100%; border-block: 1px solid var(--colorNeutralStroke2); padding-block: 0.75rem; }
+.time-machine-cluster-panel h3 { margin: 0; font-size: 0.875rem; }
+.time-machine-cluster-panel .time-machine-cluster { border: 0; padding-inline: 0; }
+.time-machine-cluster li { min-width: 0; max-width: 100%; }
+.time-machine-cluster button { flex-wrap: wrap; max-width: 100%; }
+.time-machine-cluster button[aria-pressed="true"] { border-color: var(--colorBrandStroke1); background: var(--colorBrandBackground2); }
+@keyframes time-machine-pulse { 0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 12%, transparent); } 50% { box-shadow: 0 0 0 9px color-mix(in srgb, currentColor 0%, transparent); } }
+@media (prefers-reduced-motion: no-preference) { .time-machine-event[aria-pressed="true"] { animation: time-machine-pulse 1.8s ease-out infinite; } }
+.time-machine-event-kind, .time-machine-event-time { position: absolute; width: 104px; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; font-size: 0.6875rem; line-height: 1.25rem; }
+.time-machine-event-kind { bottom: calc(100% + 0.5rem); color: inherit; font-weight: 500; }
+.time-machine-event-time { top: calc(100% + 0.5rem); color: var(--colorNeutralForeground2); font-variant-numeric: tabular-nums; }
+.time-machine-event[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 3px; }
+.time-machine-later { opacity: 0.6; }
+.action-time-machine :focus-visible { outline: 2px solid var(--haris-action-primary, #1a73e8); outline-offset: 3px; }
+.time-machine-evidence { margin-top: 1rem; min-width: 0; animation: time-machine-evidence-enter 180ms ease-out both; }
+@keyframes time-machine-evidence-enter { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: translateY(0); } }
+.time-machine-evidence h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.time-machine-evidence h3 span { font-weight: 400; color: var(--colorNeutralForeground2); }
+.time-machine-config { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.time-machine-config h4 { font-size: 0.875rem; font-weight: 600; margin: 0.5rem 0; }
+.time-machine-config h4 span { display: block; color: var(--colorNeutralForeground3); font-size: 0.6875rem; font-weight: 400; margin-top: 0.25rem; }
+.time-machine-config dl { margin: 0; max-height: 12rem; overflow: auto; }
+.time-machine-config dl > div { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr); gap: 0.75rem; padding: 0.5rem 0; border-top: 1px solid var(--colorNeutralStroke2); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.time-machine-config dt { color: var(--colorNeutralForeground2); }
+.time-machine-config dd { margin: 0; font-weight: 600; }
+.time-machine-evidence pre { background: var(--colorNeutralBackground3); padding: 0.75rem; font-size: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; overflow: auto; }
+.time-machine-unknown { margin-block: 1rem; font-size: 0.8125rem; }
+.time-machine-unknown button { font: inherit; color: var(--colorBrandForeground1); background: transparent; border: 0; text-align: left; padding: 0.5rem 0; cursor: pointer; overflow-wrap: anywhere; }
+.time-machine-paging { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
+.action-time-machine .fui-MessageBarBody { align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.action-time-machine > .fui-MessageBar { margin-bottom: 1rem; flex-shrink: 0; }
+[data-theme="dark"] .action-time-machine { --haris-action-primary: #8ab4f8; }
+[data-theme="dark"] .time-machine-jump input { color-scheme: dark; }
+@media (max-width: 640px) { .action-time-machine { --time-machine-label-width: 140px; } .time-machine-grid { min-width: 924px; } .time-machine-config { grid-template-columns: minmax(0, 1fr); } .time-machine-date strong { font-size: 1.5rem; } .time-machine-buttons { width: 100%; } .time-machine-day-step-label { display: none; } .time-machine-fullscreen { padding: 0.75rem; } }
+@media (prefers-reduced-motion: reduce) { .time-machine-evidence { animation: none; } }

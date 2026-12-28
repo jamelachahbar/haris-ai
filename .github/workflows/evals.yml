@@ -1,0 +1,38 @@
+name: Backend unit and golden evaluations
+
+on:
+  pull_request:
+    paths:
+      - 'src/backend/**'
+      - '.github/workflows/evals.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: src/backend/uv.lock
+      # Same locked environment as Backend CI (uv.lock); an unlocked install drifted and
+      # failed on a missing transitive package.
+      - name: Install backend and test dependencies
+        run: uv sync --extra dev
+      - name: Generate deterministic demo data
+        run: uv run python -m demo.generate
+      - name: Run existing unit tests
+        run: uv run pytest tests/unit --ignore=tests/unit/test_demo_golden.py -q
+      - name: Run golden numeric evaluations
+        run: uv run pytest tests/unit/test_demo_golden.py -q
