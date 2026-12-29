@@ -53,18 +53,23 @@ Instead of writing KQL, browsing the portal or calling Cost Management APIs, ask
 | [**2. Local, live data**](#2-local-with-an-existing-foundry-project) | Real answers from an existing Foundry project, without deploying | Foundry project access and read access to cost data |
 | [**3. Deploy to Azure**](#deploy-to-azure) | Your own hosted Haris for a team | Subscription Owner (or Contributor + RBAC Administrator); Entra profiles also need Graph rights |
 
-### 1. Local demo
+Download Haris first:
 
-From the repository root:
+```powershell
+git clone https://github.com/jamelachahbar/haris-ai.git
+cd haris-ai
+```
+
+### 1. Local demo
 
 ```powershell
 pwsh ./scripts/dev.ps1
 ```
 
 Open `http://127.0.0.1:5173` and ask **"What are my top 5 cost drivers last month?"**
-Demo mode uses synthetic data, calls no Azure service or LLM, and bypasses sign-in on
-loopback only. Don't expose it to your network.
-More options: [local development](docs/development/local-development.md).
+
+The demo uses made-up data and calls no Azure service or AI model. It has no sign-in, so don't
+open it to your network. More: [local development](docs/development/local-development.md).
 
 ### 2. Local with an existing Foundry project
 
@@ -91,9 +96,8 @@ This creates no Entra apps and grants no permissions.
 - **Cost:** Container Apps, Container Registry, Cosmos DB, Log Analytics/Application Insights,
   Key Vault, Speech, optional MCP server apps, plus model usage. Estimate with the
   [pricing calculator](https://azure.microsoft.com/pricing/calculator/).
-- **Entra profiles:** involve a tenant administrator before deployment. Initial setup may
-  create app registrations/service principals and grant tenant-wide delegated ARM consent.
-  Group-based app assignment requires Entra ID P1 or P2; nested group membership does not count.
+- **Entra sign-in (profiles B–D):** talk to your tenant administrator first. The deployment creates
+  Entra apps and asks for tenant-wide consent to call Azure as the signed-in user.
 
 ### Step 2. Pick a profile
 
@@ -110,67 +114,71 @@ on the subscription. All preview features and the ARO/AKS server stay off.
 
 Not sure? Use **B** if you can manage Entra apps, otherwise **A**.
 
-Profile D is a preview and Haris is not production-certified. Use a pilot-named
-environment such as `haris-pilot`, not `haris-prod`, for a trial. It has no
-break-glass password login. Before customer use, arrange tenant-admin consent
-and assign at least two intended users, or an eligible security group, the
-**Haris.User** role.
+Profile D has no emergency password. If nobody can sign in with Entra ID, nobody can use Haris.
 
 ### Step 3. Deploy
+
+**1. Create an environment.** Use a name that shows it's a trial:
 
 ```powershell
 az login
 azd auth login
 azd env new haris-pilot --subscription <subscription-id> --location <region>
+```
 
-# Profile switches (skip for C):
-#   A: azd env set DEPLOY_ENTRA_AUTH false; then the three lines for B
-#   B: azd env set DEPLOY_AZURE_MCP false
-#      azd env set DEPLOY_ANTVIS_MCP false
-#      azd env set DEPLOY_SKAELVOX false
-#   D: azd env set ENTRA_ONLY_SIGN_IN true
+**2. Choose your profile.** For C, skip this.
 
-# AUTH_PASSWORD is required by the current Container Apps template; azd may not prompt.
-# Profiles A-C: choose a strong password you intend to use for local sign-in.
-azd env set AUTH_PASSWORD "replace-with-a-strong-password"
-# Profile D only: password sign-in is disabled, so use a random placeholder instead.
-# $secret = python -c "import secrets; print(secrets.token_urlsafe(48))"
-# azd env set AUTH_PASSWORD $secret
-# $secret = $null
+*Profile A:*
 
-python scripts/haris_settings.py check   # shows what will be deployed, stops on contradictions
-azd provision --preview                  # optional: review changes first
+```powershell
+azd env set DEPLOY_ENTRA_AUTH false
+azd env set DEPLOY_AZURE_MCP false
+azd env set DEPLOY_ANTVIS_MCP false
+azd env set DEPLOY_SKAELVOX false
+```
+
+*Profile B:*
+
+```powershell
+azd env set DEPLOY_AZURE_MCP false
+azd env set DEPLOY_ANTVIS_MCP false
+azd env set DEPLOY_SKAELVOX false
+```
+
+*Profile D:*
+
+```powershell
+azd env set ENTRA_ONLY_SIGN_IN true
+```
+
+**3. Set a password.** The username is `admin`. Profile D needs a value too, but nobody signs in
+with it, so make it long and random.
+
+```powershell
+azd env set AUTH_PASSWORD "<a-strong-password>"
+```
+
+**4. Check and deploy:**
+
+```powershell
+python scripts/haris_settings.py check   # shows what will be deployed and finds mistakes
+azd provision --preview                  # optional: see the changes first
 azd up
 ```
 
-In profiles A-C, `AUTH_PASSWORD` is the password for `AUTH_USERNAME` (default `admin`).
-In profile D, password sign-in is disabled; the random value only satisfies the
-current infrastructure secret and download-signing configuration.
-
-Prefer questions over flags? `python scripts/haris_settings.py setup` asks a few yes/no
-questions and runs `azd env set` for you.
+Prefer to answer questions? `python scripts/haris_settings.py setup` sets most values for you.
 
 ### After deploying
 
-1. **Open the UI** at the `frontendUrl` printed by azd.
-2. **Give people access (B–D).** Postprovision assigns **Haris.User** to the
-  interactive deployment user automatically. Sign out and back in to refresh
-  that user's token. For CI, set `HARIS_USER_OBJECT_ID` to the intended user's
-  Entra object ID. Additional users still need the role assigned in Entra ID →
-  Enterprise applications → **Haris — haris &lt;env&gt; API** → Users and groups.
-  You can assign a group instead of each person; group assignment requires
-  Entra ID P1/P2 and does not include nested-group members. Assign at least two
-  people for a pilot, either directly or through that group.
-3. **Connect ARM MCP cost tools (B–D).** Sign in with Entra ID as someone who can create
-   connections on the Foundry project (for example Contributor). Go to **MCP Servers** →
-   **Manage connections**, choose the **Azure Resource Manager** preset, review the
-   read-only tools and select **Publish reviewed tools**.
-  This setup checks the signed-in user's delegated ARM access. If it reports that
-  the project identity cannot be verified, confirm tenant-wide `user_impersonation`
-  consent was granted to the Haris API; setting `ENTRA_MANAGE_ADMIN_CONSENT=false`
-  before that grant exists skips the grant and leaves this check blocked.
-  See the [ARM connector setup and verification guide](docs/integrations/azure-mcp-identity.md#connect-arm-mcp-from-the-haris-ui)
-  for what each wizard stage proves and what still needs a live test.
+1. **Open the UI** at the `frontendUrl` that azd shows.
+2. **Give people access (B–D).** You already have access; sign out and in once. For others, open
+   **Entra ID** → **Enterprise applications** → **Haris — haris &lt;env&gt; API** → **Users and
+   groups**, and give them the **Haris.User** role. Add at least two people. Groups need Entra ID P1
+   or P2, and nested groups don't count.
+3. **Connect the cost tools (B–D).** Sign in with Entra ID as someone who can create connections in
+   the Foundry project, such as a Contributor. Open **MCP Servers** → **Available connectors**,
+   select **Connect** on **Azure Resource Manager** and follow the steps. If something goes wrong,
+   see the [cost tools guide](docs/integrations/azure-mcp-identity.md#connect-arm-mcp-from-the-haris-ui).
 4. **Choose who approves skills.** Nobody can approve, reject or retire skills until you do:
 
    ```powershell
@@ -206,7 +214,7 @@ Every setting, recipe and permission: [deployment settings](docs/operations/depl
 | Change a setting or the infrastructure | `azd env set ...`, then `azd provision`. The running app version is kept |
 | Update to a newer version of Haris | `git pull`, then `azd up`. If you already have data, read [upgrade and rollback](docs/operations/cosmos-db.md#upgrade-and-rollback) first |
 | Ship code only | `azd deploy api` / `azd deploy ui` |
-| Remove everything | `azd down` (add `--purge` to also purge soft-deleted Key Vault and AI resources) |
+| Remove everything | `azd down`. This also deletes chats, notes and skills. Add `--purge` to purge soft-deleted Key Vault and AI resources too |
 
 Repeat deployments with Entra or Azure MCP still need Graph rights; see
 [bootstrap and repeat provisioning](docs/operations/deployment-settings.md#bootstrap-and-repeat-provisioning).
@@ -362,7 +370,8 @@ service's spend down by resource and day.
 | **MCP tools** with human approval | Optional integrations |
 | **Action Center, Weekly Insights, Savings Ledger** | Experimental, off by default; not for production |
 
-Azure MCP is read-only; see [Azure MCP identity](docs/integrations/azure-mcp-identity.md).
+Azure MCP is read-only and uses one shared identity: everyone who uses it sees the same Azure data. See
+[Azure MCP identity](docs/integrations/azure-mcp-identity.md).
 
 ---
 

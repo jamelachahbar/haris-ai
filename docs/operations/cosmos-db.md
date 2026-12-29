@@ -1,319 +1,126 @@
 # Cosmos DB Persistence
 
-Haris can use Azure Cosmos DB for NoSQL for durable application state. Local
-storage is useful for development, but replica-local files are not a shared
-store for a multi-replica deployment.
+Haris stores notes, chats, skills, settings and results in Azure Cosmos DB for NoSQL. For local development it can use
+SQLite and files instead.
 
-## Deployment policy and readiness
+## What each environment uses
 
-`ENVIRONMENT=production` (or `prod`) and `staging` require Cosmos for durable
-application records. `development`/`dev`, `local`, and `test` retain local SQLite,
-file, and no-op behavior, including development Cosmos initialization fallback.
-`APP_ENV` is a compatibility alias; invalid, empty, or conflicting environment
-values fail closed. With neither variable, Azure Container Apps/App Service host
-markers select strict policy; genuinely local runs retain development behavior.
-Foundry/Cosmos endpoints, DEBUG, auth and demo flags do not select or downgrade
-this policy. Root Bicep injects `ENVIRONMENT=production` into the shared API/job
-environment, independently of the arbitrary resource environment name.
+| `ENVIRONMENT` | Storage |
+| --- | --- |
+| `production`, `prod`, `staging` | Cosmos DB only. Haris refuses to start if it can't read a store it needs |
+| `development`, `dev`, `local`, `test` | SQLite or files are allowed |
+| Not set | Cosmos DB only when running in Azure Container Apps or App Service, otherwise development |
 
-In strict mode missing selectors select Cosmos. Explicit SQLite, file, JSON,
-memory, no-op, empty or unknown selections are rejected **before cached stores
-can be returned**. Existing Cosmos aliases (`cosmos`, `cosmosdb`, `azure-cosmos`)
-remain supported. Durable factory selectors are `MEMORY_BACKEND`,
-`SESSION_STORE_BACKEND`, `MCP_STORE_BACKEND`, `SKILLS_BACKEND`, `COST_BACKEND`,
-`SKILL_EVAL_BACKEND`, `ACTIONS_BACKEND`, `HARIS_JOB_RUNS_BACKEND`,
-`HARIS_INSIGHTS_BACKEND`, and `PREFLIGHT_BACKEND`. Evidence shares the job-run
-Cosmos container. Explicit SQLite history/evaluation paths are development-only.
+- The root Bicep sets `ENVIRONMENT=production`. `APP_ENV` is an older name for the same setting. Invalid or conflicting
+  values stop the start.
+- In production and staging, Haris never falls back to local storage and never creates containers. Choosing SQLite,
+  files or memory there is an error.
+- `/health` returns 503 until the required stores have been read once. This is a start-up check, not monitoring.
+- Start-up allows about five seconds per store. A slow network can take a little longer.
 
-Required memory (unless disabled), chat history, MCP, cost and runtime skill
-stores are checked before API startup. Enabled action/savings, weekly generation/scheduler and Preflight
-features add their required stores. A nonmutating container metadata read with a
-five-second SDK timeout validates data-plane access once per container client;
-constructor references alone are not readiness. Missing configuration, 403,
-missing containers or unreachable required Cosmos fail startup explicitly with
-sanitized errors; `/health` returns 503 without established readiness. Workers
-start only when scheduler or weekly generation is enabled, and dispatch/one-shot
-collection, anomaly, rightsizing and digest entrypoints validate persistence.
-There is no local fallback or automatic resource creation in strict mode.
+Each store has its own selector: `MEMORY_BACKEND`, `SESSION_STORE_BACKEND`, `MCP_STORE_BACKEND`, `SKILLS_BACKEND`,
+`COST_BACKEND`, `SKILL_EVAL_BACKEND`, `ACTIONS_BACKEND`, `HARIS_JOB_RUNS_BACKEND`, `HARIS_INSIGHTS_BACKEND` and
+`PREFLIGHT_BACKEND`. Changing one doesn't move existing data.
 
-Cold shared-client construction also performs synchronous account discovery.
-Production/staging give that SDK operation a five-second timeout budget, with
-five-second ordinary connect/read limits, one transport/throttling retry and
-one-second maximum retry backoff. In the verified Cosmos Python SDK 4.17.1,
-account discovery instead starts with three-second connect/read limits and a
-separate account-health policy (up to three retries); retry reads are capped by
-the configured five-second read limit. The SDK checks its operation budget
-between attempts, so this is **not a hard five-second wall-clock cancellation**:
-an in-flight socket attempt or SDK retry sleep can finish after the budget.
-Credential acquisition retains the shared credential's own timeout policy.
-Development SDK defaults are unchanged. These are startup checks, not continuous
-availability monitoring.
+## Set it up
 
-Runtime skill decisions must commit to the selected store. The serving catalog
-is an in-memory snapshot, not a writable copy of the packaged files. A refresh
-failure retains the last verified snapshot, not a successful write receipt.
-Cost dataset factories cannot use no-op persistence in strict mode; incomplete
-writes fail explicitly. Optional skill evaluation may disable itself on Cosmos
-failure without interrupting turns, but cannot open SQLite, even when disabled.
+1. Deploy with the root [azure.yaml](../../azure.yaml). The
+   [Cosmos module](../../infra/modules/cosmos-memory.bicep) creates the database `haris`, its containers and indexes.
+2. The deployment gives the backend's managed identity access to the data. Azure **Reader** access doesn't include that.
+3. Check that `/health` returns 200.
 
-The root Cosmos module provisions the `preflight` container (partition `/repo`),
-which is the backend's default name, so no `COSMOS_PREFLIGHT_CONTAINER` setting is
-needed. Container and database names all use the code defaults (database `haris`).
-In strict environments the API refuses to
-start when `PREFLIGHT_MODE` is not `off` and that container is missing, so on an
-environment created before Preflight existed, run `azd provision` (not only
-`azd deploy`) before enabling it. If you use a custom container name, provision it yourself and grant
-the backend identity Cosmos data-plane access. Verify data-plane RBAC and a live
-`/health` endpoint after deployment.
+For your own account, set `COSMOS_ENDPOINT` and `COSMOS_DATABASE`, create the containers and indexes first, and give the
+identity a Cosmos DB data role. In development only, `COSMOS_CREATE_IF_MISSING` lets Haris create the containers. If you deployed before a feature existed, run `azd provision` before you turn it on. For example, Preflight
+needs the `preflight` container.
 
-The durable job worker polls for queued runs with idle backoff from 1 second up
-to `HARIS_WORKER_IDLE_MAX_SECONDS` (default 30), so an idle scheduler issues a
-few cross-partition queries per minute rather than one per second.
+## What is stored
 
-## Configuration
-
-The core memory, session, MCP configuration, and skill stores support
-`MEMORY_BACKEND=cosmos`. Configure `COSMOS_ENDPOINT` and the database/container
-settings for your environment. Feature-specific stores can have separate
-selectors; do not assume one setting migrates every store.
-
-The root [Cosmos infrastructure module](../../infra/modules/cosmos-memory.bicep)
-defines the provisioned database, containers, and indexes. Use the root
-[deployment configuration](../../azure.yaml), not the legacy frontend snapshot.
-Review infrastructure changes before applying them to an existing account.
-
-Use the configured managed identity and appropriate Cosmos data-plane RBAC.
-Azure subscription Reader access alone does not grant document access. Apply
-your organization's network and security policies; do not bypass them to make
-a connection succeed.
-
-## Memory and skills
-
-The current chat continues to use the Foundry conversation. The following
-records reuse existing containers; no new container, vector index, embeddings,
-chat summaries or separate Foundry Memory service are required.
-
-| Container | Partition key | Contents and isolation |
+| Container | Partition key | Contents |
 | --- | --- | --- |
-| `memory` | `/ownerId` | Private profile notes, additionally scoped by tenant |
-| `sessions` | `/session_id` | Owner- and tenant-checked messages, tool steps, feedback and review state |
-| `skills` | `/ownerId` | Tenant proposals and active skills in a tenant-derived partition, with verified legacy reads |
-| `skilleval` | `/ownerId` | Private loads by owner; separate team partitions for counters, markers and checks; internal key metadata in separate partitions |
+| `memory` | `/ownerId` | Private notes, per user and tenant |
+| `sessions` | `/session_id` | Messages, tool steps, feedback and review progress |
+| `skills` | `/ownerId` | Skill drafts and active team skills |
+| `skilleval` | `/ownerId` | Skill use and ratings, and the team's internal key |
 
-**Profile.** When available, notes enter a new or recreated conversation and
-subsequent turns after changes as ephemeral user context, not agent instructions
-or part of the agent version. They cannot authorize actions. `forget(note)`
-requires human confirmation of one exact, unchanged note. Removing a note does
-not remove the original chat or a separately shared proposal.
+**Notes** are given to the model as information, never as instructions, and can't approve anything. Removing a note
+needs your confirmation and doesn't remove the original chat.
 
-**Past chats.** Initial calls and approval continuations record one `tool_step`
-per completed call, separate from message lists and counts. Steps link to user
-and available reply sequences and carry call ID, tool, position, timestamp,
-sanitized arguments (at most 1,000 characters) and success or `tool_failed`.
-They contain no tool results or raw exceptions. Recording is asynchronous and
-best effort. Sanitizing removes secrets, not links, queries, resource names or
-resource IDs. Treat even sanitized arguments and private feedback as sensitive.
+**Tool steps** record which tool ran and with what input, up to 1,000 characters. Results aren't stored. Secrets are
+removed, but links, queries and resource names are not, so treat this data as sensitive. Recording is best effort.
 
-`session_search` searches message text, not tool arguments. It accepts plain
-words and double-quoted phrases, not query operators. It tries all terms, then
-any term only if there were no matches. SQLite uses FTS5; Cosmos full-text
-search needs the account capability and matching policy and index. Full-text
-errors log a warning and fall back to substring matching within the same owner
-and tenant. Ranking can differ. Search and `session_scroll` return up to 20
-associated steps per chat for the messages shown, not a complete execution log.
+**Chat search** looks in message text and accepts words and "quoted phrases". Cosmos DB needs its full-text feature for
+this; without it, Haris uses a simpler search, and the order of results can differ.
 
-**Shared guidance.** The [skill store](../../src/backend/services/skill_store.py)
-uses the authenticated identity's tenant, not a configured fallback tenant, for
-shared production data. Generated drafts remain private to their author until
-explicitly shared. Shared proposals use `proposal::<uuid>`; active records
-keep stable name-based IDs. A transaction checks the reviewed revision and, for
-updates, the live base before promotion. Active versions override same-name
-packaged guidance without replacing resources. Promotion and retirement expire
-the local snapshot immediately; other replicas reload on access after 60 seconds
-if storage is available. See [review and retirement](reusable-skills.md) for
-`SKILL_ADMINS`, private draft sharing and conflict handling.
-
-Stop older writers before the switch. The 256-slot tenant limit includes
-reservations for distinct legacy active and proposed names. Do not mix old
-file-based writers with the new store. Migrate records split across partitions
-before attempting updates that require one transaction. If the stored count
-diverges, reconcile it with the active catalog before further approvals. Never
-infer success from a timeout or retry an uncertain publication automatically.
+**Skills** belong to the signed-in user's tenant. Other running copies of the app see a change within about a minute. A
+team can have 256 skills. See [Reusable skills](reusable-skills.md).
 
 ### Review and recovery
 
-The [worker](../../src/backend/services/review_worker.py) reviews completed,
-authenticated interactive turns under the original owner and tenant. After 10
-stored user messages or 10 stored steps since success, a downvote on a reply
-that loaded a skill (once per reply), or the [same steps again](reusable-skills.md#background-review),
-it can run a review without delaying the stream. Demo, evidence-only and scheduled runs are excluded. A bounded queue
-coalesces signals; it is not a durable job scheduler.
-
-Each batch uses one tool-free model call with at most 34,000 input characters
-including the prompt. Private notes, messages and redacted steps can reach the
-configured model. Older messages are dropped first; whole skills and related
-steps that do not fit are skipped. Only matching loaded versions are checked.
-The worker can save up to three profile edits, one check per included skill
-and at most one private draft for the session owner, never approval. Do not put private details in
-shared drafts. The 20-step display limit is not the review budget.
-
-The session holds a 120-second lease. The worker must renew it before writing;
-only a successful finish advances the captured positions. After interruption,
-restore store/model access, allow an abandoned lease to expire and continue the
-same chat or scroll its messages as the owner to signal pending work. Do not
-edit review positions or replay tools. Failed batches may have partial writes;
-recovery is best effort, not exactly-once delivery. It cannot reconstruct lost
-steps, unconfirmed replies or dropped counter updates.
+[Background reviews](reusable-skills.md#background-review) run after a chat turn. If one is interrupted, continue the
+same chat after two minutes and Haris tries again. Don't edit the stored review position. Reviews are best effort: a
+failed one may have saved part of its work.
 
 ### Metrics and signing
 
-An Entra team uses the explicit tenant claim and an owner's object ID. A
-verified password cookie uses the configured username as owner and the reserved
-`haris:password:v1` team for skills and load history. This is one team per
-deployment's data stores, **not** per replica, username or password. Do not share
-stores between independent deployments. A username change creates a different
-owner. The password caller has no Entra tenant, role or delegated permissions.
-`DEFAULT_TENANT_ID` never confers membership. Password chat storage uses
-`default`, not a custom ambient tenant. Chats previously stored under a custom
-tenant are not automatically reassigned. Demo, job and unverified contexts cannot
-select the password team. Local standalone `default/default` remains separate.
+- **Teams.** With Entra sign-in, your team is your tenant. With password sign-in, everyone who uses the deployment's
+  stores is one team. `DEFAULT_TENANT_ID` never makes someone a member.
+- **Password users.** Changing the username creates a new user, who doesn't see the old one's data. Don't share stores
+  between separate deployments.
+- **Team totals** contain no user IDs, chat IDs, chat text or comments.
+- **The signing key.** Each team gets a random key on first use, stored in the database. Changing `AUTH_PASSWORD` or
+  `DOWNLOAD_TOKEN_SECRET` doesn't affect it.
 
-In each team, usage and checks are keyed by owner, chat and skill; votes also
-include the confirmed reply sequence. Replays refresh last use, replace a check
-or move a newer vote without adding a chat. Marker and counter changes commit
-together. Only checks of the current skill version made with the current check rules
-count on the [leaderboard](reusable-skills.md#skill-leaderboard).
-Shared totals omit owner and chat IDs, chat text and feedback notes. Private
-history and proposal attribution are separate.
+> [!CAUTION]
+> The database and its backups contain secrets. Allow only the service and trusted operators to read them; partitions
+> are not an access boundary. Never log, export or edit the keys. Restore keys and counters together, then restart the
+> app.
 
-Each team gets an independent random 256-bit HMAC key on first use. SQLite
-persists it in `skill_eval_key` in the shared database. Cosmos point-reads a
-`metric-key:v1` item in a team-specific `skilleval-internal-...` partition of
-`skilleval`. The first create wins; a conflicting replica reads the winner.
-Replicas cache the durable value. There is no new setting, container, Entra
-secret or dependency on `AUTH_PASSWORD` or `DOWNLOAD_TOKEN_SECRET`. Rotating
-those does not change metric IDs; [download links](download-exports.md) have
-their own lifecycle.
+## Run it safely
 
-Treat the database and backups as secret-bearing. Restrict direct read/write
-access to the service and trusted operators. Partition separation is not an
-RBAC boundary. Never log, project, export or edit key material. Restore keys,
-markers and counters together and restart replicas after restore. Losing a key
-can break deduplication; there is no automatic rekey. Validate with a synthetic
-load and repeated scoreboard read, never by inspecting key values.
-
-## Operational Considerations
-
-- Provision required containers and indexes before starting Azure-hosted
-  services. Runtime container creation is intended for local/emulator use or an
-  explicit `COSMOS_CREATE_IF_MISSING` opt-in in development; strict deployments
-  never create containers automatically.
-- Preserve owner partition keys and authorization boundaries. A partition key is
-  part of the persistence contract, not a substitute for application access control.
-- Monitor request units, throttling, latency, and failed requests. Index changes
-  can affect cost and performance even when queries remain functionally correct.
-- Review backup, restore, retention, regional availability, and access logging
-  for your deployment. Persistence support is not a disaster-recovery guarantee.
-- Changing a backend selector does not automatically migrate existing data.
-  Plan and validate any migration separately.
+- Watch request units, throttling, latency and failed requests. Index changes can raise cost.
+- Plan backup, restore and retention yourself. Using Cosmos DB isn't a disaster-recovery plan.
+- Keep the partition keys as they are. They don't replace the app's own access checks.
 
 ## Upgrade and rollback
 
-Before upgrading, stop writers and take a consistent, restorable backup of the
-affected stores. In development, `SKILL_EVAL_DB` selects **one shared SQLite
-file** (default `skill_eval.sqlite` under `HARIS_HOME` or `~/.haris`). It holds
-sessions, `tool_step`, feedback, memory, MCP server configuration, runtime skills
-and evaluation data. Use a SQLite-aware backup that includes committed WAL data.
-Protect the backup like the original database; do not delete or repoint the file
-to reset the leaderboard.
+**Before you upgrade**, stop everything that writes, and make a backup you can restore. Upgrade the API and the UI
+together, and don't run old and new versions side by side.
 
-SQLite initializes schemas in place. It adds review and step metadata and
-migrates the older name-keyed `runtime_skills` table to `(tenant, id)`, retaining
-rows and revisions so an update can coexist with the live version. Unowned
-`skill_loads` rows stay under `default/default` in `skill_loads_v2`; collisions
-keep the latest use. Existing scoped v2 loads retain their owner and tenant.
-The old single-slot key and pre-upgrade metric partitions are retained but not
-combined with the new keyed totals. Loads rebuild team usage, not ratings or
-checks. Old chats may lack steps, reply IDs or version hashes. A private load
-alone cannot establish a reply's skill evidence.
-An unowned legacy SQLite session cannot be claimed; start a new chat.
+**In development**, one SQLite file holds everything: `skill_eval.sqlite` in `HARIS_HOME` or `~/.haris`, or the path in
+`SKILL_EVAL_DB`. Use a SQLite backup that includes the WAL file. Deleting the file deletes your chats and notes too.
 
-Each team scoreboard view reconciles at most 32 private loads for **that caller**.
-Cosmos reads one owner partition filtered to the exact team. Old and newer
-load IDs can coexist: the same owner/chat/skill contributes once, even across
-restarts, concurrent writers or repeated migration. Progress is cached per
-process; partial totals are expected until owners return. Missing tenant tags,
-unowned history and old password loads stamped only with a fallback tenant
-are not proof of password membership. Never relabel rows based on a username.
-The personal view can read previously verified password-scope v2 loads and grades
-for that same password owner; it does not merge them into team metrics.
+**What happens to old data:**
 
-For a complete Entra upgrade without waiting for users, stop writers, back up
-the stores and run a trusted maintenance process from `src/backend` with the
-target backend explicitly configured. Supply `verified_roster` from an
-independently verified list of owner object IDs and tenant IDs. Do not derive
-membership from load documents, client input or `DEFAULT_TENANT_ID`.
+- Records without an owner go to the local `default` user, never to the first person who signs in. A chat without an
+  owner can't be continued.
+- Old team skills keep working and can be retired, but not updated. Retire the skill and propose it again under the same
+  name. Haris looks for old skills under the owner in `SKILLS_PARTITION_OWNER` (default `default`).
+- Old records whose team can't be verified stay hidden. Never relabel them based on a username.
+- Skill use from before the upgrade is counted as each user opens the leaderboard, at most 32 records at a time.
+
+To count everything at once for an Entra team, stop all writers, make a backup, and run this from `src/backend`. Take
+the user and tenant IDs from a list you have verified yourself, not from the stored records. It can be repeated safely.
 
 ```python
 from services.skill_eval import get_skill_evaluator
 
 evaluator = get_skill_evaluator()
 for owner_id, tenant_id in verified_roster:
-  evaluator.backfill_verified_owner(owner_id, tenant_id)
+    evaluator.backfill_verified_owner(owner_id, tenant_id)
 ```
 
-This is an offline Python method, not an API or agent tool. It rejects request
-contexts and default or password teams. It streams bounded pages per roster
-entry, never a cross-partition scan. Budget for reads and transactional writes;
-retry the same roster after interruption. Verify aggregate totals before
-resuming traffic. Do not mix old and new writers.
-
-Cosmos does not repartition existing data. The `skills` store also reads valid
-`category::name` records from `SKILLS_PARTITION_OWNER` (default `default`) for
-the matching tenant. The password team reads the ones stamped `default`, which is
-what password sessions wrote before teams existed; records stamped with a custom
-`DEFAULT_TENANT_ID` stay hidden from it. Missing tenant metadata is accepted only for
-the standalone default tenant in the default legacy partition. A legacy `proposed`
-record with no action is a create, not an update.
-
-These older records can be used, approved and retired where they are, but not
-updated: Haris refuses the update and asks you to migrate the skill. The simplest
-way is to retire it and propose it again under the same name, which stores it in the
-team's own partition. Owner-private `tenant-skill-draft-` records stay private
-until explicitly shared. Unverified records are skipped; resolve duplicate names
-before approval. Files left by older installations are not imported as skills.
-
-Upgrade API and clients together: old approval clients without `request_ids`
-cannot resume a batch. Avoid mixed-version writers. There is no automatic
-down-migration: older builds may not understand new keys, tenant visibility,
-review state or proposal records. For rollback, stop writers, preserve newer
-data for reconciliation, and restore a compatible application, configuration,
-key and pre-upgrade data together. Restoring a backup alone loses later writes.
-
-### Memory and MCP identity compatibility
-
-Memory and MCP catalogs resolve owner **and tenant** on every operation, including
-SQLite fallback. On first use, SQLite migrates unowned rows transactionally to the
-reserved `default/default` standalone identity; it never assigns them to the first
-signed-in caller. Existing metadata is retained. MCP catalog keys become composite
-`(owner_id, tenant_id, key)` keys, so different identities may reuse the same slug.
-Back up the SQLite database before upgrading; rerunning migration is idempotent.
-
-Cosmos retains `/ownerId` partitioning. Reads additionally filter `tenantId`, and
-new MCP document IDs bind the tenant. Legacy MCP IDs remain accessible only after
-owner/tenant verification. Missing tenant metadata belongs to `default`, not the
-current caller. No container or partition-key migration is performed.
+**To roll back**, stop all writers, keep a copy of the newer data, and restore the old app, settings, keys and data
+together. Older versions can't read all new records, and anything written after the backup is lost.
 
 ## Troubleshooting
 
-| Symptom | Check |
+| Problem | Check |
 | --- | --- |
-| Data appears missing after deployment | Effective endpoint/database, owner context, network reachability, and data-plane permissions before assuming deletion |
-| HTTP 403 | Managed identity, data-plane role assignments, firewall, and organizational policies |
-| HTTP 429 or slow requests | RU consumption, query scope, indexes, and retry diagnostics |
-| Startup cannot find a container | Provisioned names and effective configuration; do not grant broad management permissions as a workaround |
-| Search results differ | Full-text capability/index readiness versus substring fallback |
+| Data seems to be missing | The endpoint and database, the signed-in user, the network and the data role. Don't assume it was deleted |
+| 403 | The managed identity, its data role, and the firewall |
+| 429 or slow requests | Request units, indexes and retries |
+| "Container not found" at start | Run `azd provision` and check the names. Don't fix it with broader permissions |
+| Search results differ | Whether the account has full-text search |
 
-For implementation details, see the
-[shared client helpers](../../src/backend/utils/cached_clients.py) and
-[session store](../../src/backend/services/session_store_cosmos.py).
+In the code: [shared clients](../../src/backend/utils/cached_clients.py) and
+[chat store](../../src/backend/services/session_store_cosmos.py).

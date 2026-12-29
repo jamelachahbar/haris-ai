@@ -1,14 +1,11 @@
 # Haris Preflight: IaC Cost Review (reference)
 
-> **Preview:** Preflight cost reviews and scans are in preview. Estimates can
-> be incomplete; review the evidence and unknowns before making decisions.
-
-> New to Preflight? Start with [Preflight: start here](preflight-getting-started.md). This page is the detailed reference.
+> **Preview.** Estimates can be incomplete, so check them before you decide.
+> New to Preflight? Read [Preflight: start here](preflight-getting-started.md) first.
 
 Haris Preflight prices every pull request that changes `infra/` and posts one
 comment that answers: *what will this PR do to the monthly bill, how sure are
-we, and is that within policy?* It replaces the earlier IaC cost check script,
-which could not price Container Apps, AVM modules or diffs (removed).
+we, and is that within policy?*
 
 ## What a reviewer sees
 
@@ -43,8 +40,8 @@ Elsewhere on the PR, each piece of information appears in one place:
 
 1. **Every number shows where it came from.** Each line has a basis:
    `exact` (fixed SKU or capacity × a unique retail meter), `assumed` (usage
-   from `cost-policy.yml`), `observed` (usage measured from your telemetry,
-   Tier 2), `unknown` (not priced) or `free` (no direct charge).
+   from `cost-policy.yml`), `observed` (usage measured in Azure by the hub),
+   `unknown` (not priced) or `free` (no direct charge).
 2. **Unknown is never zero.** Ambiguous or missing meters fail closed. Unknown
    items are listed and excluded from totals; a changed resource that cannot
    be priced puts the PR in review.
@@ -97,7 +94,7 @@ budget:
   environments: [prod]         # environments that deploy into this scope
 ```
 
-The forecast is a snapshot until Tier 2 reads it from Azure on every run.
+The forecast is the number you enter here, unless the [Preflight hub](preflight-hub.md) reads it from Azure.
 
 ## Configure `infra/cost-policy.yml`
 
@@ -162,14 +159,11 @@ Separately, the Haris agent and FinOps MCP expose `review_iac_change`: pass a PR
 URL or the `report.json` contents. For private repositories, set
 `HARIS_GITHUB_TOKEN`. Answers should use only amounts from the report.
 
-## Limitations and next steps
+## Limitations
 
-- Tier 1 uses public pay-as-you-go list prices; negotiated rates,
-  reservations, savings plans and free grants are not applied.
-- Container Apps with min replicas are priced at the active rate as an upper
-  bound; scale-out and requests are usage-based.
-- Tier 2 (planned): a read-only OIDC identity for ARM What-If, real current
-  spend as the baseline, observed usage (`--observed`) from Log Analytics and
-  Cost Management, budgets from Azure, and commitment coverage.
-- Planned: compare each merged PR's estimate with billed cost after 30 days
-  and report estimate accuracy alongside the Savings Ledger.
+- Prices are public pay-as-you-go prices. Negotiated rates, reservations, savings plans and free
+  grants aren't included.
+- Container Apps that always run at least one replica are priced as if they were always busy. Extra
+  replicas and requests depend on use.
+- Measured usage, the current budget and the comparison with the bill need the
+  [Preflight hub](preflight-hub.md). Without it, Preflight uses the values in `cost-policy.yml`.

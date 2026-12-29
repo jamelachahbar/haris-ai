@@ -1,124 +1,62 @@
 # Experimental Features
 
-## Purpose and current posture
+**Action Center**, **Weekly Insights** and **Savings Ledger** are experimental and off by default.
 
-Action Center, Weekly Insights, and Savings Ledger are experimental,
-development-only features. They are still in active development, their APIs and
-data contracts may change, and they must not be enabled or used in production or
-with production workloads/data. Their modes default off. The backend is
-authoritative; hiding a menu item is not access control. Existing action
-evidence, saved insights, and job history are retained when a feature is
-disabled. Disabling a feature does not undo an Azure action that was already
-executed.
+> [!WARNING]
+> Don't use them in production, or with production resources or data. Their APIs and stored data can still change.
 
-The rollout gates below are preparation for a future release decision, not
-production approval. Production use requires an explicit product/engineering
-declaration that the feature has exited experimental development, in addition
-to the listed release approvals and acceptance evidence.
+## What they cost and can access
 
-**Cost and data access.** When enabled, Weekly Insights generation calls your
-Foundry model deployment and runs Container Apps Jobs; both are billable.
-Notifications send report content to the configured channels. Generation reads
-cost and inventory data through the backend's configured identity, so reports
-can include any subscription data that identity can read. Action Center
-execution changes Azure resources after human approval.
+- **Weekly Insights** calls your AI model and runs Container Apps jobs. Both cost money. Reports can contain any cost
+  data the backend's identity can read, and notifications send that content to the channels you configure.
+- **Action Center** can change Azure resources after someone approves. Turning it off doesn't undo a change.
 
-## Configuration
+## Settings
 
-Set these environment variables on the backend:
+Everything here is off or empty by default.
 
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `ACTION_CENTER_MODE` | `off` | `off`, `preview`, or `public` for proposal creation, review, and lifecycle APIs/tools. |
-| `WEEKLY_INSIGHTS_MODE` | `off` | `off`, `preview`, or `public` for insights, proactive jobs, reports, and report refresh. |
-| `SAVINGS_LEDGER_MODE` | `off` | `off`, `preview`, or `public` for ledger summaries and measurements. |
-| `FEATURE_PREVIEW_TENANTS` | `[]` | JSON array of exact tenant IDs allowed in preview. Any authenticated user in a listed tenant is included. |
-| `FEATURE_PREVIEW_PRINCIPALS` | `[]` | JSON array of exact identity pairs, for example `[{"user_id":"...","tenant_id":"..."}]`. Use `"tenant_id": null` for a password-authenticated identity. |
-| `WEEKLY_INSIGHTS_GENERATION_ENABLED` | `false` | Separate kill switch required for new jobs, refreshes, retries, and worker generation. |
-| `WEEKLY_INSIGHTS_NOTIFICATIONS_ENABLED` | `false` | Separate switch for sending weekly insight notifications. |
+| Setting | Values |
+| --- | --- |
+| `ACTION_CENTER_MODE` * | `off`, `preview` or `public`: proposals and reviews |
+| `SAVINGS_LEDGER_MODE` * | `off`, `preview` or `public`: savings and measurements |
+| `WEEKLY_INSIGHTS_MODE` | `off`, `preview` or `public`: reports and background jobs |
+| `WEEKLY_INSIGHTS_GENERATION_ENABLED` | `true` allows new reports and jobs |
+| `WEEKLY_INSIGHTS_NOTIFICATIONS_ENABLED` | `true` sends notifications |
+| `HARIS_ACTIONS_EXECUTE` | `true` allows live Azure changes. Approve this separately; see [action execution](../operations/action-execution-obo.md) |
+| `FEATURE_PREVIEW_PRINCIPALS` | Who may use `preview`: Entra object IDs separated by commas. For password users, use JSON: `[{"user_id":"...","tenant_id":null}]` |
+| `FEATURE_PREVIEW_TENANTS` * | JSON list of tenant IDs in which everyone may use `preview` |
 
-`public` means available to every authenticated application user, not anonymous
-access. `preview` requires an authenticated principal and an exact tenant or
-principal match. Invalid modes and malformed allowlists fail closed. User and
-tenant IDs are case-sensitive exact matches. For password-authenticated users,
-preview matching uses `tenant_id: null`; the resolved default tenant is only a
-storage partition and does not grant preview access. The UI obtains capabilities from
-`GET /api/auth/capabilities`; it cannot grant itself access.
+\* `azd env set` doesn't change these. See
+[settings the template doesn't pass](../operations/deployment-settings.md#settings-the-template-doesnt-pass).
 
-The optional shared-token MCP server has no per-user identity context. Preview
-mode therefore does not enable its Insights or proposal tools. Enable those MCP
-tools only in `public` mode or add identity propagation before using MCP for a
-preview cohort.
+- `public` means every signed-in user, not everyone on the internet.
+- `preview` needs an exact match, including upper and lower case. Invalid values turn the feature off.
+- The backend enforces these settings. Hiding a menu item isn't access control.
+- In `preview`, the optional shared-token MCP server doesn't offer these tools, because it can't tell users apart.
+- Turning off Weekly Insights also stops cost collection, anomaly scans, VM rightsizing and the monthly close pack.
 
-The proactive API router currently owns the broader `/api/insights/*` and
-`/api/jobs/*` surfaces. Consequently, disabling Weekly Insights also hides the
-proactive inbox and gates daily cost collection, anomaly scans, VM rightsizing,
-monthly close packs, and their worker dispatch/execution paths. The Bicep
-deployment also omits the scheduled Weekly Insights Job unless the mode is
-`preview`/`public` and generation is enabled; independent producer Jobs also
-require `deployWithIndependentFinopsJobs=true`. An `azd provision` postprovision
-hook removes those exact Container Apps Job resources when their gates turn off.
-Stored reports and run history remain intact. `HARIS_ACTIONS_EXECUTE` remains an
-independent execution safety control; do not turn it on as part of feature
-rollout without a separate approval.
+## Try one safely
 
-When only Savings Ledger is enabled, its summary omits Action Center proposal
-estimates and its shared timeline contains measurement records only. When only
-Action Center is enabled, the shared timeline remains available for proposal
-history. This keeps stored measurement evidence visible without exposing the
-disabled feature's proposal surface.
+1. Use a non-production environment, with test data or data you're allowed to use.
+2. Turn on **one** feature in `preview`, for named users.
+3. Leave report generation, notifications and live changes off until each is approved.
+4. Run `azd provision`, and check that other users can't open the feature.
+5. Test turning it off again.
 
-Apply backend setting changes through the deployment configuration and restart
-or roll the backend revision so every API and worker process receives the same
-policy. HTTP authorization changes when the new revision is serving. The
-browser refreshes capabilities at identity changes, focus/visibility changes,
-and once per minute; backend checks remain immediate and authoritative. Run
-`azd provision` after changing the Bicep Weekly Insights job gates; its
-postprovision hook removes the specifically named jobs omitted by incremental
-deployment. Keep the frontend and backend revisions compatible during rollout.
+## Turn it off
 
-## Rollout and readiness gates
+1. Set the feature's mode to `off`. For Weekly Insights, also set generation and notifications to `false`.
+2. Run `azd provision`. It also removes the scheduled jobs.
+3. Check that the API refuses requests. Open browsers update within about a minute.
 
-1. **Containment:** all three product modes and both weekly operational switches
-   remain off. Verify capabilities are all false, direct routes are blocked,
-   feature APIs return unavailable, and no new job, notification, proposal, or
-   execution occurs. Confirm old reports and evidence remain stored.
-2. **Reliability:** close high-severity issues; test cross-tenant authorization,
-   stale-session handling, report freshness and evidence provenance, job
-   retries and idempotency, notification suppression, execution approval and
-   rollback, and monitoring/alert ownership. Use synthetic or explicitly
-   authorized non-production data for end-to-end testing.
-3. **Internal preview:** obtain named product/security approval and an owner for
-   support. Configure an exact tenant or identity allowlist. Enable one feature
-   at a time; keep generation and notifications off until separately approved.
-   Exercise enable/disable, worker restart, and stale browser-session behavior.
-4. **Future public release (not currently approved):** only after the features
-   have exited experimental development, publish release notes and
-   support/incident procedures; obtain product, security, and operations
-   sign-off; run authenticated end-to-end tests on the release candidate; then
-   set only approved modes to `public`. Enable generation and notifications
-   separately after their own acceptance and capacity checks.
+Stored reports and records stay. Check Azure changes that were already running yourself.
 
-## Rollback
+## Before production use
 
-Set the affected product mode to `off`; for Weekly Insights also set generation
-and notification switches to `false` unless the incident specifically requires
-continued report delivery. Roll the backend revision to apply policy to all
-workers. Confirm the capability endpoint reports false, direct API access is
-blocked, pending notification work is suppressed, and no new generation starts.
-The UI removes those surfaces after its next capability refresh. Preserve stored
-records for investigation and customer support. Review already-running Azure
-actions separately; a feature flag cannot reverse them.
+None of these features is approved for production. That needs an explicit decision by the maintainers, and at least:
 
-## Evidence required before public release
-
-- Named decision owner and explicit product/security/operations approvals.
-- Documented supported workflows, audience, limitations, and data retention.
-- Passing authenticated browser and API tests for all independent feature
-  combinations, unauthorized identities, and flag rollback.
-- Verified job ownership, tenant isolation, report provenance/freshness,
-  notification retries, and execution safety controls.
-- Dashboards, alerts, support ownership, incident response, and rollback drill.
-- Capacity/cost review and approval for generation and notification volume.
-- Confirmed deployment settings and healthy backend, worker, and frontend
-  revisions.
+- a named owner, and product, security and operations approval
+- documented audience, limits and data retention
+- passing tests for sign-in, separation between tenants, retries, approvals and turning the feature off
+- monitoring, support, incident response and a tested rollback
+- a review of cost and capacity
