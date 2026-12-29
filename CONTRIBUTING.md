@@ -8,10 +8,9 @@ Be respectful, inclusive, and constructive. See the [Code of Conduct](CODE_OF_CO
 
 ## Getting Started
 
-Use the root [README](README.md) for prerequisites and local setup. The default
-`pwsh .\scripts\dev.ps1` workflow runs an offline demo; live Foundry setup and
-the optional gated-feature examples are documented there and in
-[local development guide](docs/development/local-development.md).
+Follow [Get started](README.md#get-started) in the README. `pwsh ./scripts/dev.ps1` runs an offline
+demo. The [local development guide](docs/development/local-development.md) explains live data and
+experimental features.
 
 ## How to Contribute
 
@@ -159,15 +158,16 @@ uv run pytest tests -m integration -q
 
 ## Documentation and Repository Hygiene
 
-Write for users and contributors. Document prerequisites, configuration,
-limitations, and recovery steps without implying production certification.
-Link customer guides from the [documentation index](docs/README.md).
+Write for someone who sees Haris for the first time:
 
-Do not commit credentials, customer datasets, private deployment identifiers,
-raw lab acceptance snapshots, generated evaluation output, or agent handoff and
-progress logs. Use synthetic examples; keep issue plans and verification results
-in GitHub issues and pull requests. Replace superseded guidance rather than
-maintaining an obsolete public archive.
+- Start with what the reader has to do. Put reference tables last.
+- Use short sentences and everyday words. Leave out details that are easier to find in the code.
+- Keep warnings, limits and recovery steps. Don't suggest that Haris is certified for production.
+- Correct or remove old text instead of adding to it, and link new guides from the
+  [documentation index](docs/README.md).
+
+Don't commit credentials, customer data, private deployment IDs, evaluation output or progress logs.
+Use made-up examples, and keep plans and test results in issues and pull requests.
 
 ## Deployment
 
