@@ -86,7 +86,7 @@ jobs:
         # GitHub only stores attestations for public repositories (user-owned) or with
         # GitHub Enterprise; skip it while the repository is private.
         if: github.event_name != 'pull_request' && !github.event.repository.private
-        uses: actions/attest-build-provenance@v1
+        uses: actions/attest-build-provenance@v4
         with:
           subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           subject-digest: ${{ steps.build.outputs.digest }}
