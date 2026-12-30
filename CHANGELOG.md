@@ -5,7 +5,7 @@ read the notes before you upgrade.
 
 ## [Unreleased]
 
-## [0.1.0] - RELEASE DATE
+## [0.1.0] - 2026-12-30
 
 First tagged preview.
 
