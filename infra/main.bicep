@@ -209,6 +209,10 @@ param mcpToolboxServers string = 'microsoft_learn'
 @allowed(['always', 'toolbox', 'never'])
 param mcpToolboxApprovalMode string = 'always'
 
+@description('Approval for catalog-reviewed MCP reads: allow or ask.')
+@allowed(['allow', 'ask'])
+param harisReviewedReads string = 'allow'
+
 @description('''Create the Entra ID app registrations for user sign-in (Haris API + SPA).
 The API app exposes access_as_user and the Haris.User app role; the SPA app is a
 public client for MSAL. Users still need Haris.User assigned in the Enterprise App.''')
@@ -984,6 +988,10 @@ var apiEnvironment = [
           {
             name: 'MCP_TOOLBOX_APPROVAL_MODE'
             value: mcpToolboxApprovalMode
+          }
+          {
+            name: 'HARIS_REVIEWED_READS'
+            value: harisReviewedReads
           }
 ]
 

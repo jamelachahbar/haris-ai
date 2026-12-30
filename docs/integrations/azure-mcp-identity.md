@@ -61,7 +61,10 @@ Restart the backend and start a new chat after a change. In Azure,
 
 Servers that run in Foundry follow stricter rules:
 
-- **Every call needs human approval.** A change to the server, connection or tool list cancels a waiting approval.
+- **Reviewed read-only tools run without approval; every other tool asks.** The reviewed list is
+  `src/backend/core/mcp_catalog.py`. A change to the server, connection or tool list cancels a waiting approval.
+- Set `HARIS_REVIEWED_READS=ask` and run `azd provision` to require approval for reviewed reads too.
+  Legacy ARM tool names are not in the reviewed list and ask.
 - They need an HTTPS address that Foundry can reach, `streamable-http`, and a list of exact tool names.
 - Credentials belong in the Foundry connection. Haris never forwards its own.
 - MCP prompts and embedded app screens don't work. Keep servers that need them local.

@@ -32,7 +32,11 @@ project, and `connections/read` and `connections/write` on it.
 
 A server runs in the backend (`execution_mode: "local"`, the default) or in Foundry (`"foundry"`). A Foundry server
 needs a published `project_connection_id`, 1 to 50 exact tool names and `streamable-http`. It has no credentials of its
-own, and its approval mode is always `always`.
+own. Its stored approval mode is always `always`, but tools reviewed as read-only in `core/mcp_catalog.py` run without
+asking. For a local server, `approval_mode` defaults to `always`.
+
+Set `HARIS_REVIEWED_READS=ask` to require approval for catalog-reviewed reads. Explicit local `always` or `never`
+settings and Foundry Toolbox approval rules are unaffected. Unknown values also require approval.
 
 In `PUT`, a missing or `null` field keeps its value, except `project_connection_id: null`, which clears it. Send `""`
 to clear a credential, `[]` to clear tools and `{}` to clear headers. To switch a server to `local`, clear all Foundry

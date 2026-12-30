@@ -19,6 +19,7 @@ from urllib.parse import urlsplit, urlunsplit
 import aiohttp
 
 from core import config
+from core.mcp_catalog import LEARN, Decision, decide
 
 SEARCH_TOOL = "tool_search"
 CALL_TOOL = "call_tool"
@@ -114,7 +115,7 @@ async def validate_toolbox_membership(endpoint: str, headers: dict, sources: set
         url = urlsplit(str(item.get("server_url") or ""))
         if url.scheme != "https" or not url.hostname or url.username or url.password or url.fragment:
             raise RuntimeError("Toolbox MCP source must use a credential-free HTTPS URL")
-        if item.get("server_label") == "learn" and item.get("server_url") != "https://learn.microsoft.com/api/mcp":
+        if item.get("server_label") == "learn" and item.get("server_url") != LEARN.url:
             raise RuntimeError("Microsoft Learn Toolbox source has an unexpected URL")
 
 
@@ -140,10 +141,10 @@ def declared_approval(tool_info: dict) -> str | None:
     return str(value).strip().lower() if value else None
 
 
-def requires_approval(tool_info: dict, mode: str | None, toolbox: bool) -> bool:
+def requires_approval(tool_info: dict, mode: str | None, toolbox: bool, url: str | None = None) -> bool:
     mode = str(mode or "").strip().lower()
     if not toolbox:
-        return mode == "always"
+        return decide(url, tool_info.get("name", ""), mode, config.HARIS_REVIEWED_READS) is Decision.ASK
     name = tool_info.get("name", "")
     if name == SEARCH_TOOL or mode == "never":
         return False

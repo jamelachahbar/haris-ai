@@ -134,6 +134,24 @@ describe('MCP server onboarding', () => {
 
   const discovered: McpTestResult = { ok: true, connected: true, execution_mode: 'foundry', status: 'discovered', tool_count: 4 };
 
+  it('defaults new local servers to approval', async () => {
+    await mount();
+    await click('Add MCP server');
+    expect(field('Tool approval').textContent).toContain('Require approval before running');
+    await input('Name', 'New server');
+    await input('Server URL', 'https://example.test/mcp');
+    await click('Add server');
+    expect(api.add).toHaveBeenCalledWith(expect.objectContaining({ approval_mode: 'always' }));
+  });
+
+  it('changes legacy auto to approval when editing', async () => {
+    await mount([{ ...localServer, approval_mode: 'auto' }]);
+    await click('Edit');
+    expect(field('Tool approval').textContent).toContain('Require approval before running');
+    await click('Save changes');
+    expect(api.update).toHaveBeenCalledWith('local', expect.objectContaining({ approval_mode: 'always' }));
+  });
+
   it('renders server entries with card layout', async () => {
     const style = document.createElement('style');
     style.textContent = readFileSync(resolve('src', 'pages', 'Panels.css'), 'utf8');
@@ -303,7 +321,7 @@ describe('MCP server onboarding', () => {
     expect(api.test).toHaveBeenCalledWith(expect.objectContaining({ execution_mode: 'local', auth_mode: 'bearer', bearer_token: undefined, transport: 'sse' }));
     expect(document.body.textContent).toContain('Connection verified: 2 tools found');
     await click('Save changes');
-    expect(api.update).toHaveBeenCalledWith('local', expect.objectContaining({ name: 'Renamed local', bearer_token: undefined, auth_mode: 'bearer', execution_mode: 'local' }));
+    expect(api.update).toHaveBeenCalledWith('local', expect.objectContaining({ name: 'Renamed local', bearer_token: undefined, auth_mode: 'bearer', execution_mode: 'local', approval_mode: 'never' }));
   });
 
   it('clears entered and stored local credentials when switching to native', async () => {

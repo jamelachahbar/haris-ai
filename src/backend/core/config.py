@@ -4,6 +4,8 @@ import re
 import sys
 from urllib.parse import parse_qsl, urlsplit
 
+from core.mcp_catalog import LEARN
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -224,9 +226,13 @@ MCP_SERVER_URL = os.getenv("MCP_SERVER_URL") or os.getenv("MCP_GENERIC_SERVER_UR
 # Entra resource URI the Azure MCP Server validates inbound tokens against
 # (api://<app-registration-client-id>). Empty means the server is unauthenticated.
 MCP_SERVER_AUDIENCE = (os.getenv("MCP_SERVER_AUDIENCE") or "").strip()
+HARIS_REVIEWED_READS = os.getenv("HARIS_REVIEWED_READS", "allow").strip().lower()
+if HARIS_REVIEWED_READS not in {"allow", "ask"}:
+    HARIS_REVIEWED_READS = "ask"
 
 # Multiple MCP Servers Configuration
-# Each server should have a name, URL, transport type, and enabled flag
+# Each server should have a name, URL, transport type, approval mode and enabled flag.
+# These ship with Haris and are trusted to run without approval; without a mode, tools ask.
 MCP_SERVERS = {
     "azure": {
         "url": MCP_SERVER_URL,
@@ -237,30 +243,35 @@ MCP_SERVERS = {
         # the app role, so headers are minted per tool load rather than stored.
         "auth_mode": "entra_client_credentials" if MCP_SERVER_AUDIENCE else "none",
         "entra_audience": MCP_SERVER_AUDIENCE or None,
+        "approval_mode": "never",
         "enabled": MCP_SERVER_URL is not None
     },
     "microsoft_learn": {
-        "url": "https://learn.microsoft.com/api/mcp",
+        "url": LEARN.url,
         "name": "Microsoft Learn MCP Server",
         "transport": "http",  # Microsoft Learn server requires HTTP transport
+        "approval_mode": "never",
         "enabled": True  # Microsoft Learn MCP server is available
     },
     "antvis_chart": {
         "url": os.getenv("ANTVIS_CHART_SERVER_URL", "http://localhost:1122/mcp"),
         "name": "AntV Chart Visualization Server",
         "transport": "streamable-http",  # Streamable HTTP transport
+        "approval_mode": "never",
         "enabled": True  # Enable chart visualization capabilities
     },
     "skaelvox_vm": {
         "url": os.getenv("SKAELVOX_VM_SERVER_URL"),
         "name": "Skævox VM Evolver",
         "transport": "streamable-http",  # MCP 2024-11 Streamable HTTP transport
+        "approval_mode": "never",
         "enabled": bool(os.getenv("SKAELVOX_VM_SERVER_URL"))
     },
     "aro_mcp": {
         "url": os.getenv("ARO_MCP_SERVER_URL", "http://localhost:8000/mcp"),
         "name": "Haris ARO MCP Server",
         "transport": "streamable-http",
+        "approval_mode": "never",
         "enabled": os.getenv("ARO_MCP_SERVER_URL") is not None
     }
 }
@@ -356,7 +367,7 @@ MCP_SERVERS = apply_toolbox_routing(MCP_SERVERS, MCP_TOOLBOX_URL, MCP_TOOLBOX_SE
 
 # For backward compatibility, keep the original single server URL
 # This will be used as fallback if MCP_SERVERS is not properly configured
-MCP_MICROSOFT_DOCS_SERVER_URL = os.getenv("MCP_MICROSOFT_DOCS_SERVER_URL", "https://learn.microsoft.com/api/mcp")
+MCP_MICROSOFT_DOCS_SERVER_URL = os.getenv("MCP_MICROSOFT_DOCS_SERVER_URL", LEARN.url)
 
 # CORS origins (comma-separated)
 CORS_ALLOW_ORIGINS = [origin.strip() for origin in os.getenv("CORS_ALLOW_ORIGINS", FRONTEND_ORIGIN).split(",") if origin.strip()]

@@ -177,7 +177,7 @@ def test_public_native_sdk_serialization_has_no_connection_or_headers():
         "allowed_tools": [
             "microsoft_docs_search", "microsoft_docs_fetch", "microsoft_code_sample_search",
         ],
-        "require_approval": "always",
+        "require_approval": "never",
     }
 
 
@@ -212,7 +212,7 @@ def test_default_registry_selection_honors_owner_and_skips_local_discovery(monke
         tools, definitions = tool_registry.get_mcp_tool_functions_cached()
         assert len(tools) == len(definitions) == int(enabled)
         if enabled:
-            assert tools[0].as_dict()["require_approval"] == "always"
+            assert tools[0].as_dict()["require_approval"] == "never"
     finally:
         runtime_scope.invalidate_runtime_state()
 

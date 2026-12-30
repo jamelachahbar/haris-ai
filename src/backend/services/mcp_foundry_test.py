@@ -56,7 +56,7 @@ def _probe(server: dict, provisional: bool = False) -> dict:
     })
     with project.get_openai_client(timeout=10, max_retries=0) as client:
         response = client.responses.create(
-            model=model, tools=[tool.as_dict()], tool_choice="none",
+            model=model, tools=[{**tool.as_dict(), "require_approval": "always"}], tool_choice="none",
             input="Inspect the available tool names only. Do not call tools or request approval.",
             max_output_tokens=64, max_tool_calls=1, parallel_tool_calls=False,
             store=False, timeout=min(10, max(0.1, deadline - time.monotonic())),

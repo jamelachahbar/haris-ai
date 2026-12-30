@@ -85,7 +85,7 @@ function TestFeedback({ result }: { result: McpTestResult }) {
   );
 }
 // Friendly labels for the two meaningful approval modes. ("auto" was removed —
-// the agent framework has no "auto" approval concept; it behaved like "never".)
+// the backend treats it as "ask unless the tool is reviewed as read-only".)
 const APPROVAL_LABELS: Record<string, string> = {
   never: 'Auto-run (no approval)',
   always: 'Require approval before running',
@@ -133,7 +133,7 @@ const EMPTY_FORM: FormState = {
   entra_audience: '',
   entra_scope: '',
   timeout_seconds: '',
-  approval_mode: 'never',
+  approval_mode: 'always',
   enabled: true,
 };
 
@@ -464,9 +464,9 @@ export default function McpServersPanel() {
       entra_audience: server.entra_audience || '',
       entra_scope: server.entra_scope || '',
       timeout_seconds: server.timeout_seconds != null ? String(server.timeout_seconds) : '',
-      // Coerce any legacy 'auto' (or unknown) value to 'never' so re-saving
+      // Coerce any legacy 'auto' (or unknown) value to 'always' so re-saving
       // doesn't resend a mode the UI no longer offers.
-      approval_mode: ['never', 'always'].includes(server.approval_mode) ? server.approval_mode : 'never',
+      approval_mode: ['never', 'always'].includes(server.approval_mode) ? server.approval_mode : 'always',
       enabled: server.enabled,
     });
     setTestResult(null);
@@ -717,7 +717,7 @@ export default function McpServersPanel() {
                     execution_mode: data.optionValue === 'foundry' ? 'foundry' : 'local',
                     auth_mode: 'none', bearer_token: '', entra_audience: '', entra_scope: '',
                     project_connection_id: '', allowed_tools: '', headers: {},
-                    transport: 'streamable-http', approval_mode: data.optionValue === 'foundry' ? 'always' : 'never',
+                    transport: 'streamable-http', approval_mode: 'always',
                   })}
                 >
                   <Option value="local">Haris backend (local)</Option>
@@ -861,7 +861,7 @@ export default function McpServersPanel() {
               </Field>
               <Field label="Tool approval">
                 <Dropdown
-                  value={native ? APPROVAL_LABELS.always : APPROVAL_LABELS[form.approval_mode] ?? form.approval_mode}
+                  value={native ? 'Reviewed reads may run; others ask' : APPROVAL_LABELS[form.approval_mode] ?? form.approval_mode}
                   selectedOptions={[native ? 'always' : form.approval_mode]}
                   disabled={native}
                   onOptionSelect={(_, d) =>

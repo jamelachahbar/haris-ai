@@ -88,7 +88,7 @@ class ServerCreate(NativeSettings):
     entra_audience: Optional[str] = None
     entra_scope: Optional[str] = None
     timeout_seconds: Optional[int] = None
-    approval_mode: str = "never"
+    approval_mode: str = "always"
     enabled: bool = True
 
 
@@ -293,8 +293,8 @@ async def list_servers(user=Depends(get_current_user)):
         "transports": sorted(VALID_TRANSPORTS),
         "auth_modes": sorted(VALID_AUTH_MODES),
         # Only the two meaningful modes are OFFERED to the UI. "auto" is still
-        # accepted on write for backward-compat, but it behaves like "never"
-        # (no forced approval) — the framework has no "auto" approval concept.
+        # accepted on write for backward-compat. Like an empty mode, it asks unless
+        # the tool is a reviewed read-only tool (see core/mcp_catalog.py).
         "approval_modes": ["never", "always"],
     }
 
@@ -311,8 +311,7 @@ async def add_server(body: ServerCreate, user=Depends(get_current_user)):
                 transport=body.transport,
                 auth_mode=(body.auth_mode or ("bearer" if body.bearer_token else "none")),
                 enabled=body.enabled,
-                approval_mode=("always" if body.execution_mode == "foundry"
-                               and "approval_mode" not in body.model_fields_set else body.approval_mode),
+                approval_mode=body.approval_mode,
                 bearer_token=body.bearer_token,
                 entra_audience=body.entra_audience,
                 entra_scope=body.entra_scope,

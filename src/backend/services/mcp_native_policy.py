@@ -6,15 +6,11 @@ import os
 from urllib.parse import urlsplit
 from uuid import UUID
 
-ARM_MCP_URL = "https://mcp.management.azure.com/"
-ARM_READ_TOOLS = frozenset({
-    "query_costs", "query_aks_costs", "forecast_costs", "list_dimensions",
-    "list_budgets", "get_budget", "list_alerts", "list_benefit_utilization",
-    "get_benefit_recommendations", "list_reservation_transactions", "get_retail_prices",
-})
-LEGACY_ARM_READ_TOOLS = frozenset({
-    "cost_query", "get_budgets", "get_cost_forecast", "get_cost_details",
-})
+from core.mcp_catalog import ARM
+
+ARM_MCP_URL = ARM.url
+ARM_READ_TOOLS = frozenset(ARM.read_tools)
+LEGACY_ARM_READ_TOOLS = frozenset(ARM.legacy_read_tools)
 POLICY_METADATA_KEY = "haris_mcp_policy_v1"
 
 

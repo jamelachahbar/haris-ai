@@ -231,6 +231,10 @@ Experimental; read [Action execution](action-execution-obo.md) first.
 
 ### Foundry Toolbox (optional)
 
+For catalog-reviewed MCP reads, `HARIS_REVIEWED_READS` defaults to `allow`. Set it to `ask` and run
+`azd provision` to require approval for those reads. Explicit server modes `never` and `always`, and
+Foundry Toolbox rules, are unchanged. Restart requests after provisioning.
+
 A [Foundry Toolbox](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox) puts several MCP servers behind
 one address. Haris then searches for the right tool per question instead of loading every tool.
 

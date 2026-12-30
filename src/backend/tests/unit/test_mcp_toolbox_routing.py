@@ -134,7 +134,7 @@ def test_toolbox_approval_rules(name, declared, mode, expected):
 
 def test_direct_servers_keep_existing_approval_mapping():
     assert toolbox_policy.requires_approval({"name": "x"}, "always", toolbox=False) is True
-    assert toolbox_policy.requires_approval({"name": "x"}, "auto", toolbox=False) is False
+    assert toolbox_policy.requires_approval({"name": "x"}, "auto", toolbox=False) is True
 
 
 def test_call_tool_runs_only_targets_search_reported_as_never():

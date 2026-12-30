@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from agent_framework import ChatResponse, Content, Message, MiddlewareTermination, ResponseStream
 from agent_framework.azure import AzureAIClient
 
+from core.mcp_catalog import LEARN, foundry_require_approval
 from services.mcp_native_policy import connection_policy, validate_custom, validate_static_headers
 from services.runtime_scope import fingerprint
 
@@ -232,18 +233,14 @@ def configured_servers() -> dict:
         learn = (getattr(config, "MCP_SERVERS", None) or {}).get("microsoft_learn")
         if (
             learn
-            and learn.get("url") == "https://learn.microsoft.com/api/mcp"
+            and learn.get("url") == LEARN.url
             and not learn.get("headers")
             and not learn.get("toolbox")
             and learn.get("auth_mode") in (None, "none")
         ):
             return {"microsoft_learn": {
                 "connection_id": None,
-                "allowed_tools": [
-                    "microsoft_docs_search",
-                    "microsoft_docs_fetch",
-                    "microsoft_code_sample_search",
-                ],
+                "allowed_tools": list(LEARN.read_tools),
             }}
         return {}
     try:
@@ -282,6 +279,8 @@ def validate_server(server: dict) -> None:
 
 
 def make_tool(key: str, server: dict):
+    from core import config
+
     if server.get("execution_mode") == "foundry":
         validate_custom(server)
     validate_server(server)
@@ -291,7 +290,9 @@ def make_tool(key: str, server: dict):
         url=server["url"],
         project_connection_id=settings["connection_id"],
         allowed_tools=list(settings["allowed_tools"]),
-        approval_mode="always_require",
+    )
+    tool["require_approval"] = foundry_require_approval(
+        server["url"], settings["allowed_tools"], config.HARIS_REVIEWED_READS
     )
     if server.get("headers"):
         tool["headers"] = dict(server["headers"])
