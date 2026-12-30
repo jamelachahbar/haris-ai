@@ -35,6 +35,7 @@ Describe the tests you ran to verify your changes.
 - [ ] I have performed a self-review of my code
 - [ ] I have commented hard-to-understand areas
 - [ ] I have updated documentation as needed
+- [ ] I have added or updated a `CHANGELOG.md` entry for user-visible changes
 - [ ] My changes generate no new warnings
 - [ ] I have added tests that prove my fix/feature works
 - [ ] New and existing unit tests pass locally

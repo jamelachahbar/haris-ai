@@ -12,6 +12,11 @@ Follow [Get started](README.md#get-started) in the README. `pwsh ./scripts/dev.p
 demo. The [local development guide](docs/development/local-development.md) explains live data and
 experimental features.
 
+## Preview versions
+
+Haris is a preview and not for production use. Read the [changelog](CHANGELOG.md) before updating and
+follow the [release guide](docs/release/release-guide.md). The `main` branch is the development version.
+
 ## How to Contribute
 
 ### Reporting Bugs

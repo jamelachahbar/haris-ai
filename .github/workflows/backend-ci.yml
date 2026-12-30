@@ -10,6 +10,8 @@ on:
       - 'infra/**'
       - 'azure.yaml'
       - 'scripts/**'
+      - 'frontend/package.json'
+      - 'frontend/package-lock.json'
       - 'docs/operations/deployment-settings.md'
       - '.github/workflows/backend-ci.yml'
   pull_request:

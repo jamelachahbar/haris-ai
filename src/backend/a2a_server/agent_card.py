@@ -2,6 +2,7 @@
 
 import os
 
+from core.version import VERSION
 from a2a.compat.v0_3.types import (
     AgentCapabilities,
     AgentCard,
@@ -29,7 +30,7 @@ def build_agent_card() -> AgentCard:
             "queries, and KQL analytics across Azure subscriptions."
         ),
         url=base_url,
-        version="1.0.0",
+        version=VERSION,
         protocol_version="0.3.0",
         capabilities=AgentCapabilities(
             streaming=True,

@@ -130,10 +130,13 @@ export default function NavBar() {
 
   return (
     <header className="navbar">
-      <Link to="/" className="navbar-logo" data-tour="haris-logo">
-        <img src={HarisLogo} alt="" />
-        <span>Haris <small>AI</small></span>
-      </Link>
+      <div className="navbar-brand-group">
+        <Link to="/" className="navbar-logo" data-tour="haris-logo">
+          <img src={HarisLogo} alt="" />
+          <span>Haris <small>AI</small></span>
+        </Link>
+        <span className="navbar-preview-badge" role="status">Preview {__APP_VERSION__}</span>
+      </div>
       {demoMode && (
         <span
           className="navbar-demo-badge"

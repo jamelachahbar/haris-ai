@@ -22,6 +22,7 @@ from opentelemetry import trace
 from opentelemetry.trace import Status, StatusCode
 from services.agent_runner import stream_response
 from core import config
+from core.version import VERSION
 from models.sse_contract import TokenUsage, encode_sse
 
 logger = logging.getLogger(__name__)
@@ -161,7 +162,7 @@ class ConversationService:
     """Service for handling agent conversations with Azure AI Foundry tracing."""
     
     def __init__(self):
-        self.tracer = trace.get_tracer(__name__, "1.0.0")
+        self.tracer = trace.get_tracer(__name__, VERSION)
 
     def _update_session_token_usage(self, session_id: str, metrics: TokenMetrics) -> SessionTokenTracker:
         tracker = session_token_usage.get(session_id) or SessionTokenTracker()

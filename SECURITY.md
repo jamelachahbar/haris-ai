@@ -1,8 +1,12 @@
 # Security Policy
 
-Haris is an evolving open-source project. No production certification, supported
-release matrix, or guaranteed response SLA is currently published. Review the
-[known limitations](docs/release/known-limitations.md) before deployment.
+Haris is a preview and not for production use. No production certification,
+supported release matrix, or guaranteed response SLA is currently published.
+Review the [known limitations](docs/release/known-limitations.md) before deployment.
+
+## Version Policy
+
+Security fixes go into the newest `0.x` version only. Older versions get no fixes.
 
 ## Reporting a Vulnerability
 

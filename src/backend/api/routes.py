@@ -24,6 +24,7 @@ from auth.models import UserSession
 from services.owner_context import current_tenant_id, owner_context
 from utils.file_generator import verify_download_token, find_export
 from core.config import DEMO_MODE, AUTH_DISABLED, DEMO_CHAT_MODE
+from core.version import VERSION
 import uuid
 import os
 import tempfile
@@ -54,7 +55,7 @@ async def root() -> dict[str, str]:
     """Root endpoint - basic service identity."""
     return {
         "message": "Haris FinOps Assistant API",
-        "version": "1.0.0",
+        "version": VERSION,
         "status": "healthy",
         "docs": "/docs"
     }
@@ -78,7 +79,7 @@ async def health_check(request: Request) -> dict[str, Any]:
     return {
         "status": "healthy",
         "service": "haris-backend",
-        "version": "1.0.0",
+        "version": VERSION,
         "demo_mode": DEMO_MODE,
         "demo_chat_mode": DEMO_CHAT_MODE,
         "auth_disabled": AUTH_DISABLED,

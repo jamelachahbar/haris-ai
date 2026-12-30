@@ -132,7 +132,8 @@ module containerApp 'br/public:avm/res/app/container-app:0.11.0' = {
     containers: [
       {
         name: 'azure-mcp'
-        image: 'mcr.microsoft.com/azure-sdk/azure-mcp:latest'
+        // Digest for :latest, inspected 2026-12-30.
+        image: 'mcr.microsoft.com/azure-sdk/azure-mcp@sha256:746b5ebc469b9827d5a0a08ff64dd8ca7a8792b8210aecc83639fcc73d76bac1'
         args: serverArgs
         resources: {
           cpu: '0.5'

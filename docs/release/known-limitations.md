@@ -1,7 +1,8 @@
 # Known Limitations
 
-Haris is an open-source project. It isn't certified for production, isn't a managed service, and comes with no support
-agreement. Check the version, settings, permissions and data handling yourself before you deploy it.
+Haris is a preview and not for production use. It's under active development. Features, settings and defaults can
+change between versions, and there is no support agreement. Use it to evaluate and learn. Check the version, settings,
+permissions and data handling yourself before you deploy it.
 
 ## Who can see what
 

@@ -6,7 +6,7 @@ there is no service-level agreement.
 - **Questions and ideas:** use [GitHub Discussions](https://github.com/jamelachahbar/haris-ai/discussions).
 - **Bugs and feature requests:** search, then open a
   [GitHub issue](https://github.com/jamelachahbar/haris-ai/issues) with
-  reproduction steps and environment details.
+  reproduction steps, environment details and your Haris version.
 - **Security vulnerabilities:** follow the [security policy](SECURITY.md); do not
   report them publicly.
 

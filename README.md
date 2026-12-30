@@ -10,6 +10,7 @@
   <img src="https://img.shields.io/badge/python-3.12-blue?style=flat-square&logo=python&logoColor=white" alt="Python 3.12"/>
   <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18"/>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License: MIT"/></a>
+  <img src="https://img.shields.io/badge/release-preview-orange?style=flat-square" alt="Preview"/>
 </p>
 
 <p align="center">
@@ -27,6 +28,14 @@
   Built on Microsoft Foundry · Microsoft Agent Framework · Python 3.12 + FastAPI · React + Fluent UI
 </p>
 
+> [!WARNING]
+> **Haris is a preview and not for production use.** It's under active development. Features, settings and defaults
+> can change between versions, and there is no support agreement. Use it to evaluate and learn, and read the
+> [known limitations](docs/release/known-limitations.md) before you share a deployment.
+>
+> Experimental features (Action Center execution, Weekly Insights, Savings Ledger, Preflight hub) are off by default.
+> See [experimental features](docs/release/experimental-features.md).
+
 Instead of writing KQL, browsing the portal or calling Cost Management APIs, ask:
 
 - *"What are my top 5 cost drivers this month?"*
@@ -38,11 +47,6 @@ Instead of writing KQL, browsing the portal or calling Cost Management APIs, ask
   <img src="docs/assets/haris-top-services.png" alt="Haris ranking the top 5 costly Azure services over the last 30 days in a table, with a one-line recommendation and follow-up suggestions" width="900"/>
 </p>
 
-> [!IMPORTANT]
-> Haris is not production-certified. Review [known limitations](docs/release/known-limitations.md)
-> before sharing a deployment. Experimental features (Action Center execution, Weekly Insights,
-> Savings Ledger, Preflight hub) are off by default; see [experimental features](docs/release/experimental-features.md).
-
 ---
 
 ## Get started
@@ -53,12 +57,14 @@ Instead of writing KQL, browsing the portal or calling Cost Management APIs, ask
 | [**2. Local, live data**](#2-local-with-an-existing-foundry-project) | Real answers from an existing Foundry project, without deploying | Foundry project access and read access to cost data |
 | [**3. Deploy to Azure**](#deploy-to-azure) | Your own hosted Haris for a team | Subscription Owner (or Contributor + RBAC Administrator); Entra profiles also need Graph rights |
 
-Download Haris first:
+Use the fixed preview version:
 
 ```powershell
-git clone https://github.com/jamelachahbar/haris-ai.git
+git clone --branch v0.1.0 https://github.com/jamelachahbar/haris-ai.git
 cd haris-ai
 ```
+
+The `main` branch is the development version and can change between releases.
 
 ### 1. Local demo
 
@@ -212,7 +218,7 @@ Every setting, recipe and permission: [deployment settings](docs/operations/depl
 | Task | Command |
 | --- | --- |
 | Change a setting or the infrastructure | `azd env set ...`, then `azd provision`. The running app version is kept |
-| Update to a newer version of Haris | `git pull`, then `azd up`. If you already have data, read [upgrade and rollback](docs/operations/cosmos-db.md#upgrade-and-rollback) first |
+| Update to a newer version of Haris | Read the [changelog](CHANGELOG.md), check out the new version tag, then run `azd up`. If you already have data, read [upgrade and rollback](docs/operations/cosmos-db.md#upgrade-and-rollback) first |
 | Ship code only | `azd deploy api` / `azd deploy ui` |
 | Remove everything | `azd down`. This also deletes chats, notes and skills. Add `--purge` to purge soft-deleted Key Vault and AI resources too |
 
@@ -368,7 +374,7 @@ service's spend down by resource and day.
 | **Interactive widgets** rendered inline in chat | On by default |
 | **Voice**: transcription and speech | Optional |
 | **MCP tools** with human approval | Optional integrations |
-| **Action Center, Weekly Insights, Savings Ledger** | Experimental, off by default; not for production |
+| **Action Center, Weekly Insights, Savings Ledger** | Experimental, off by default; not for production use |
 
 Azure MCP is read-only and uses one shared identity: everyone who uses it sees the same Azure data. See
 [Azure MCP identity](docs/integrations/azure-mcp-identity.md).
@@ -402,6 +408,8 @@ Details: [backend architecture](src/backend/architecture.md) ·
 | --- | --- |
 | [Deployment settings](docs/operations/deployment-settings.md) | Every `azd` option, recipes, permissions |
 | [Known limitations](docs/release/known-limitations.md) | Security review and data-handling caveats |
+| [Changelog](CHANGELOG.md) | Changes in each version |
+| [Release guide](docs/release/release-guide.md) | Version rules and release checklist |
 | [Experimental features](docs/release/experimental-features.md) | Default-off features and their restrictions |
 | [Cosmos DB](docs/operations/cosmos-db.md) | Persistence and troubleshooting |
 | [Documentation index](docs/README.md) | All guides |
