@@ -1357,7 +1357,8 @@ module containerAppSkaelvox 'br/public:avm/res/app/container-app:0.11.0' = if (d
     containers: [
       {
         name: 'skaelvox-vm-evolver'
-        image: 'ghcr.io/jamelachahbar/skaelvox-vm-evolver:latest'
+        // Digest for :latest, inspected 2026-12-30.
+        image: 'ghcr.io/jamelachahbar/skaelvox-vm-evolver@sha256:93b3d07e10dfb90dc7a50db116187a87168baf16dda2da14e62cf4fa4c5165a5'
         resources: {
           cpu: '2.25'
           memory: '4.5Gi'
@@ -1457,7 +1458,8 @@ module containerAppAroMcp 'br/public:avm/res/app/container-app:0.11.0' = if (dep
     containers: [
       {
         name: 'aro-mcp'
-        image: 'ghcr.io/jamelachahbar/harisai-aro-mcp:latest'
+        // Digest for :latest, inspected 2026-12-30.
+        image: 'ghcr.io/jamelachahbar/harisai-aro-mcp@sha256:fc110709079baf092f102b786b4ca8f9c1650cecc96528291525e97d32db7e15'
         resources: {
           cpu: '2.25'
           memory: '4.5Gi'
@@ -1557,7 +1559,8 @@ module containerAppAntvisMcp 'br/public:avm/res/app/container-app:0.11.0' = if (
     containers: [
       {
         name: 'harisai-antvis-mcp'
-        image: 'ghcr.io/jamelachahbar/harisai-antvis-mcp:latest'
+        // Digest for :latest, inspected 2026-12-30.
+        image: 'ghcr.io/jamelachahbar/harisai-antvis-mcp@sha256:c1646b13a0b1d39037493eba05e2153317924661d745f034712125b95e271f33'
         resources: {
           cpu: '0.5'
           memory: '1Gi'

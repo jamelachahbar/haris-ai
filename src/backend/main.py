@@ -19,6 +19,7 @@ from api.actions import router as actions_router
 from api.proactive_routes import router as proactive_router
 from auth.csrf_middleware import CSRFMiddleware
 from core.config import CORS_ALLOW_ORIGINS, DEBUG, LOG_LEVEL, VERBOSE_AZURE_LOGS, SESSION_TTL_HOURS, SESSION_TTL_SECONDS, _safe_print
+from core.version import VERSION
 from contextlib import AsyncExitStack, asynccontextmanager
 import asyncio
 import os
@@ -56,7 +57,7 @@ try:
         # === Production: Azure Monitor (Application Insights) ===
         resource_attributes = {
             "service.name": "haris-backend",
-            "service.version": "1.0.0",
+            "service.version": VERSION,
             "cloud.provider": "azure",
             "cloud.platform": "azure.ai.foundry"
         }
@@ -104,7 +105,7 @@ except Exception as e:
 
 # Import OpenTelemetry for manual tracing
 from opentelemetry import trace
-tracer = trace.get_tracer(__name__, "1.0.0")
+tracer = trace.get_tracer(__name__, VERSION)
 
 # Configure conditional logging based on environment
 log_level = getattr(logging, LOG_LEVEL, logging.INFO)

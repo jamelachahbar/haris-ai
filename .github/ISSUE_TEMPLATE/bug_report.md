@@ -29,7 +29,7 @@ What actually happened instead.
 - **Deployment**: [ ] Azure Container Apps / [ ] Local dev
 - **Browser**: [e.g., Chrome 120, Edge 120]
 - **OS**: [e.g., Windows 11, macOS 14]
-- **Backend version**: [e.g., 1.0.0]
+- **Haris version**: [e.g., 0.1.0]
 - **Model**: [e.g., GPT-5, GPT-4.1, GPT-4o]
 
 ## Logs / Screenshots

@@ -56,6 +56,25 @@
   transform: scale(1.05);
 }
 
+.navbar-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.navbar-preview-badge {
+  padding: 0.125rem 0.45rem;
+  border: 1px solid #9c7d39;
+  border-radius: 4px;
+  background: #f7f2e4;
+  color: #5a4619;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 /* ── Nav links ─────────────────────────────────────────────── */
 
 .navbar-links {
@@ -478,4 +497,44 @@ a.navbar-dropdown-item {
   border-color: #f0a830;
   background: rgba(240, 168, 48, 0.14);
   color: #ffc864;
+}
+
+[data-theme="dark"] .navbar-preview-badge {
+  border-color: #9c895d;
+  background: rgba(156, 137, 93, 0.16);
+  color: #e8d9ad;
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    gap: 0.25rem;
+  }
+
+  .navbar-brand-group {
+    gap: 0.35rem;
+  }
+
+  .navbar-logo {
+    gap: 0.35rem;
+    font-size: 1.125rem;
+  }
+
+  .navbar-logo img {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .navbar-preview-badge,
+  .navbar-demo-badge {
+    padding: 0.1rem 0.3rem;
+    font-size: 0.5625rem;
+  }
+
+  .navbar-demo-badge {
+    margin-left: 0.25rem;
+  }
+
+  .navbar-links {
+    gap: 0.15rem;
+  }
 }

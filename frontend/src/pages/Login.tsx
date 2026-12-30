@@ -85,6 +85,7 @@ const Login: React.FC = () => {
         <div className="login-brand"><img src={HarisLogo} alt="" /><span>Haris <small>AI</small></span></div>
         <span className="login-brand-tagline">Cloud intelligence. Clear decisions.</span>
       </header>
+      <p className="login-preview-notice">Preview version, not for production use.</p>
       {/* Announcement banner */}
       {env.SHOW_INTRO_BANNER && (
         <button

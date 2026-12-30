@@ -821,6 +821,7 @@
 .login-brand img { width: 2.25rem; height: 2.25rem; object-fit: contain; flex-shrink: 0; }
 .login-brand small { color: var(--login-accent); font-size: .75rem; font-weight: 500; }
 .login-brand-tagline, .login-page-footer { font-size: .75rem; color: var(--login-muted); }
+.login-preview-notice { margin: 0; padding: .5rem .75rem; border: 1px solid var(--login-border); border-radius: 4px; color: var(--login-muted); font-size: .75rem; text-align: center; }
 .login-main { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2.25rem 0; gap: 1.75rem; }
 .login-welcome { text-align: center; }
 .login-welcome h1 { font-size: 2rem; font-weight: 600; line-height: 1.25; margin: 0 0 .65rem; letter-spacing: 0; }

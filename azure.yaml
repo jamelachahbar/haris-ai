@@ -11,7 +11,7 @@
 
 name: haris
 metadata:
-  template: haris-api@1.0.0
+  template: haris-api@0.1.0
 
 # ======================================================================================
 # OPTION 1: TERRAFORM (NOT SUPPORTED YET, COMMENTED OUT)

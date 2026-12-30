@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fetchDemoMode } from '../api/harnessApi';
 
 const fixture = vi.hoisted(() => ({
   user: { user_id: 'alice', username: 'alice', tenant_id: 'tenant' } as { user_id: string; username: string; tenant_id: string } | null,
@@ -34,6 +35,7 @@ describe('skill drafts waiting for review', () => {
     fixture.user = { user_id: 'alice', username: 'alice', tenant_id: 'tenant' };
     fixture.expired = false;
     fixture.count.mockReset().mockResolvedValue(0);
+    vi.mocked(fetchDemoMode).mockReset().mockResolvedValue(false);
     host = document.createElement('div');
     document.body.append(host);
     root = createRoot(host);
@@ -44,6 +46,15 @@ describe('skill drafts waiting for review', () => {
   });
   const render = () => act(async () => root.render(<MemoryRouter><NavBar /></MemoryRouter>));
   const workspace = () => host.querySelector<HTMLButtonElement>('button[aria-label^="Workspace"]')!;
+
+  it('shows an accessible, fixed preview label alongside the demo badge', async () => {
+    vi.mocked(fetchDemoMode).mockResolvedValueOnce(true);
+    await render();
+    const preview = host.querySelector('[role="status"]');
+    expect(preview?.textContent).toBe('Preview 0.1.0');
+    expect(preview?.closest('button')).toBeNull();
+    expect(host.querySelector('.navbar-demo-badge')?.textContent).toBe('DEMO DATA');
+  });
 
   it('shows and announces the number on the menu and its item, and follows changes', async () => {
     fixture.count.mockResolvedValueOnce(1);

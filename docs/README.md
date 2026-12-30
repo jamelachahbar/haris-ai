@@ -1,5 +1,8 @@
 # Haris Documentation
 
+Haris is a preview and not for production use. Read the [changelog](../CHANGELOG.md) and
+[release guide](release/release-guide.md).
+
 ## Get Started
 
 - [Quick start](../README.md#get-started): try the demo or deploy to Azure.
@@ -21,7 +24,7 @@
   [Preflight](operations/preflight.md) · [Preflight hub](operations/preflight-hub.md).
 - [Chart server](integrations/antv-charts.md): charts in chat.
 
-**Experimental, not for production:**
+**Experimental, not for production use:**
 
 - [Experimental features](release/experimental-features.md): how to turn them on and off.
 - [Action execution](operations/action-execution-obo.md): approved changes in Azure, as the signed-in user.

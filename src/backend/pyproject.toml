@@ -1,6 +1,6 @@
 [project]
 name = "haris-finops-api"
-version = "1.0.0"
+version = "0.1.0"
 description = "Haris FinOps AI Assistant API - Intelligent Azure cost management and optimization"
 requires-python = ">=3.12,<3.13"
 license = "MIT"
@@ -9,7 +9,6 @@ authors = [
 ]
 keywords = ["finops", "azure", "cost-management", "ai", "assistant"]
 classifiers = [
-    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3.12",
     "Framework :: FastAPI",
