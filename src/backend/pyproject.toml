@@ -16,7 +16,7 @@ classifiers = [
 
 dependencies = [
     # Microsoft Agent Framework (https://pypi.org/project/agent-framework/)
-    "agent-framework-core==1.0.0rc3",
+    "agent-framework-core==1.29.0",
     "agent-framework-azure-ai==1.0.0rc3",
     "a2a-sdk[fastapi]==1.4.1",
 
