@@ -1277,7 +1277,7 @@ requires-dist = [
     { name = "python-multipart", specifier = ">=0.0.27" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.1.0" },
-    { name = "scikit-learn", specifier = "==1.7.0" },
+    { name = "scikit-learn", specifier = "==1.10.0" },
     { name = "setuptools", specifier = ">=84.1.0" },
     { name = "tavily-python", specifier = "==0.8.5" },
     { name = "tiktoken", specifier = "==0.8.0" },
@@ -2877,21 +2877,23 @@ wheels = [
 
 [[package]]
 name = "scikit-learn"
-version = "1.7.0"
+version = "1.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "joblib" },
+    { name = "narwhals" },
     { name = "numpy" },
     { name = "scipy" },
     { name = "threadpoolctl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/df/3b/29fa87e76b1d7b3b77cc1fcbe82e6e6b8cd704410705b008822de530277c/scikit_learn-1.7.0.tar.gz", hash = "sha256:c01e869b15aec88e2cdb73d27f15bdbe03bce8e2fb43afbe77c45d399e73a5a3", size = 7178217, upload-time = "2025-06-05T22:02:46.703Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6a/da/b51443e5b14fa8958d7b48adf27efd7f81b6086a30531ba38b04d03d36ef/scikit_learn-1.10.0.tar.gz", hash = "sha256:e69db5781da26e02a7b626538ca35738036431239ca29b45ce7c37a9bdc2c219", size = 7933939, upload-time = "2026-12-09T17:59:13.168Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/70/3a/bffab14e974a665a3ee2d79766e7389572ffcaad941a246931c824afcdb2/scikit_learn-1.7.0-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:c2c7243d34aaede0efca7a5a96d67fddaebb4ad7e14a70991b9abee9dc5c0379", size = 11646758, upload-time = "2025-06-05T22:02:09.51Z" },
-    { url = "https://files.pythonhosted.org/packages/58/d8/f3249232fa79a70cb40595282813e61453c1e76da3e1a44b77a63dd8d0cb/scikit_learn-1.7.0-cp312-cp312-macosx_12_0_arm64.whl", hash = "sha256:9f39f6a811bf3f15177b66c82cbe0d7b1ebad9f190737dcdef77cfca1ea3c19c", size = 10673971, upload-time = "2025-06-05T22:02:12.217Z" },
-    { url = "https://files.pythonhosted.org/packages/67/93/eb14c50533bea2f77758abe7d60a10057e5f2e2cdcf0a75a14c6bc19c734/scikit_learn-1.7.0-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:63017a5f9a74963d24aac7590287149a8d0f1a0799bbe7173c0d8ba1523293c0", size = 11818428, upload-time = "2025-06-05T22:02:14.947Z" },
-    { url = "https://files.pythonhosted.org/packages/08/17/804cc13b22a8663564bb0b55fb89e661a577e4e88a61a39740d58b909efe/scikit_learn-1.7.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:0b2f8a0b1e73e9a08b7cc498bb2aeab36cdc1f571f8ab2b35c6e5d1c7115d97d", size = 12505887, upload-time = "2025-06-05T22:02:17.824Z" },
-    { url = "https://files.pythonhosted.org/packages/68/c7/4e956281a077f4835458c3f9656c666300282d5199039f26d9de1dabd9be/scikit_learn-1.7.0-cp312-cp312-win_amd64.whl", hash = "sha256:34cc8d9d010d29fb2b7cbcd5ccc24ffdd80515f65fe9f1e4894ace36b267ce19", size = 10668129, upload-time = "2025-06-05T22:02:20.536Z" },
+    { url = "https://files.pythonhosted.org/packages/03/52/1abdb92b424b953029871414f88f271b8201196fede5d2ed22ff2b02ca01/scikit_learn-1.10.0-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:60f9ea230f78a5a283d0a90e2bfe1ac6eb307c0c4c0f5c1c52a3c003ff365c7c", size = 9135994, upload-time = "2026-12-09T17:57:48.2Z" },
+    { url = "https://files.pythonhosted.org/packages/24/b6/8e401d20cca4521855cef2a3affa8388391a5cd38d715de324fd4a993d21/scikit_learn-1.10.0-cp312-cp312-macosx_12_0_arm64.whl", hash = "sha256:1b720c74eed9c234ad3aa9d7310ca2fe51c1db6c17306581000714d8d84c583a", size = 8907332, upload-time = "2026-12-09T17:57:50.728Z" },
+    { url = "https://files.pythonhosted.org/packages/46/4f/bc2ac8e6c624bade0e76dd1ad1a9af9926f212b556468f4345db94acc375/scikit_learn-1.10.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:57d8a58fffd6ce1827f74911ad06d28173dcab479caec25037add6f6306764b3", size = 9258139, upload-time = "2026-12-09T17:57:53.086Z" },
+    { url = "https://files.pythonhosted.org/packages/af/80/5f726c1e442b072e2ab26be796e6d7c94b576170580d22fe0c541e09ce29/scikit_learn-1.10.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:56f4186829649828fcad7860ffcb311ec33d3d015943af5ec1909233fd374098", size = 9569635, upload-time = "2026-12-09T17:57:55.504Z" },
+    { url = "https://files.pythonhosted.org/packages/32/47/8d948270f42e8e6d64387e6c2317598429f0e290ad1d5fd937fdc6ad7eaa/scikit_learn-1.10.0-cp312-cp312-win_amd64.whl", hash = "sha256:3b5d917bf6bb63e5734b090b9a6b24ff686d04a220888c8de9e0dcf4c9af956e", size = 8599815, upload-time = "2026-12-09T17:57:57.71Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/d6/f18d44bab10c5451d8da021fb4288392f8a62a1a93d0eea6a205c4f57fb9/scikit_learn-1.10.0-cp312-cp312-win_arm64.whl", hash = "sha256:327f0225dfd4fcefbfcdabc18c8555baace0a5d1634c04fa54680793af520945", size = 8278270, upload-time = "2026-12-09T17:58:00.008Z" },
 ]
 
 [[package]]

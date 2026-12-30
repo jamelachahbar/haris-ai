@@ -77,7 +77,7 @@ dependencies = [
     "adtk==0.6.2",
     "pandas>=2.0.0",
     "pyarrow>=23.0.1",  # Parquet engine for FOCUS cost ingestion (read uploaded .parquet)
-    "scikit-learn==1.7.0",
+    "scikit-learn==1.10.0",
     
     # Web Framework
     "fastapi>=0.109.2",
