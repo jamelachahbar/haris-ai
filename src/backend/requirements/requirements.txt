@@ -15,9 +15,9 @@ agent-framework-azure-ai==1.0.0rc3 \
     --hash=sha256:9370e0b99a3a0132938420128d9a60ecd74369e03c84c8ea5267a4c75bb7a770 \
     --hash=sha256:bff282538f16a2b66b5f77b7285ca7c6706196ebd24749c1cf5b4778150029fb
     # via haris-finops-api
-agent-framework-core==1.0.0rc3 \
-    --hash=sha256:0c35638e6add1d5b07c90ec3dafb94cc0763dd3ec1f62de4fb6598ff224cfa71 \
-    --hash=sha256:e21b1353fdd70291869caa7c089270144a749b50408bd9822f882d9ed7fc00de
+agent-framework-core==1.29.0 \
+    --hash=sha256:aee12a887e0b27e19e317808a779d32c39eaf57502dc42d46eb8aa744b54db77 \
+    --hash=sha256:e5e298539e01c0dfb19ba0f425dfbba558ceebccd1d1b57d9350d334d3fc81b8
     # via
     #   agent-framework-azure-ai
     #   haris-finops-api
