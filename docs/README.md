@@ -12,6 +12,7 @@ Haris is a preview and not for production use. Read the [changelog](../CHANGELOG
 ## Use Haris
 
 - [Prompt examples](prompts/examples.md): questions to ask.
+- [Memory](operations/memory.md): the notes Haris keeps about you, and how to change them.
 - [Reusable skills](operations/reusable-skills.md): how Haris learns your team's routines, and who approves them.
 
 ## Set Up and Run

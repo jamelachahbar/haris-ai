@@ -369,7 +369,7 @@ service's spend down by resource and day.
 | **Anomaly detection** on daily cost | Available |
 | **FOCUS upload**: analyze Parquet/CSV cost exports in chat | Available |
 | **Reports**: CSV/JSON exports | Available |
-| **Memory**: notes about your preferences, and search across your own past chats | Available |
+| **[Memory](docs/operations/memory.md)**: notes about your preferences, and search across your own past chats | Available |
 | **Reusable skills**: Haris drafts a skill on its own when you need the same steps again, or when you ask for one. An administrator reviews it, then your team can use it | Available after you [name an administrator](#after-deploying) |
 | **Skill leaderboard**: which skills your team uses, how they are rated and which have problems | Available |
 | **Interactive widgets** rendered inline in chat | On by default |
