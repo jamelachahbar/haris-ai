@@ -1,8 +1,10 @@
 """Native-first Foundry MCP configuration and tool contracts."""
 
+import hashlib
 import json
 import logging
 import os
+import re
 from collections.abc import Mapping
 from importlib.metadata import version
 from inspect import isawaitable
@@ -12,10 +14,19 @@ from agent_framework import ChatResponse, Content, Message, MiddlewareTerminatio
 from agent_framework.azure import AzureAIClient
 
 from core.mcp_catalog import LEARN, foundry_require_approval
-from services.mcp_native_policy import connection_policy, validate_custom, validate_static_headers
+from services.mcp_native_policy import (
+    NativeConnectionError, connection_policy, validate_custom, validate_static_headers,
+)
 from services.runtime_scope import fingerprint
 
 logger = logging.getLogger(__name__)
+_SHORT_LABEL_PREFIX = "native_"
+_MAX_SERVER_LABEL = 20
+_MAX_FUNCTION_NAME = 64
+# The reported replay name used 95 characters for a 71-character label and
+# an 11-character tool name. Budget for the remaining provider decoration.
+_HOSTED_NAME_OVERHEAD = 13
+_REPLAY_NAME_FIELD = re.compile(r"messages\[\d+\]\.tool_calls\[\d+\]\.function\.name")
 
 
 class NativeApprovalBoundary:
@@ -220,6 +231,22 @@ def approval_error(error):
     return error
 
 
+def replay_name_error(error: BaseException) -> str | None:
+    visited = set()
+    current = error
+    while current is not None and id(current) not in visited:
+        visited.add(id(current))
+        message = str(current)
+        if (_REPLAY_NAME_FIELD.search(message) and "string too long" in message
+                and "maximum length 64" in message):
+            return (
+                "The model rejected a tool name in this conversation's history. "
+                "Start a new chat and repeat the question. The existing chat was not reset."
+            )
+        current = current.__cause__ or getattr(current, "inner_exception", None) or current.__context__
+    return None
+
+
 def configured_servers() -> dict:
     execution = os.getenv("HARIS_MCP_EXECUTION", "foundry").strip().lower()
     if execution not in ("foundry", "local"):
@@ -285,12 +312,25 @@ def make_tool(key: str, server: dict):
         validate_custom(server)
     validate_server(server)
     settings = server["native_mcp"]
+    names = settings["allowed_tools"]
+    label_budget = _MAX_FUNCTION_NAME - _HOSTED_NAME_OVERHEAD - max(map(len, names), default=0)
+    label = key
+    if len(key) > _MAX_SERVER_LABEL:
+        digest = hashlib.sha256(key.encode()).hexdigest()
+        label = _SHORT_LABEL_PREFIX + digest[:_MAX_SERVER_LABEL - len(_SHORT_LABEL_PREFIX)]
+    if len(label) > label_budget:
+        raise NativeConnectionError(
+            "A Foundry MCP tool name is too long for the model. "
+            "Remove the long-named tool from the connection's allowed tools or use a shorter MCP tool name."
+        )
     tool = AzureAIClient.get_mcp_tool(
-        name=key,
+        name=label,
         url=server["url"],
         project_connection_id=settings["connection_id"],
-        allowed_tools=list(settings["allowed_tools"]),
+        allowed_tools=list(names),
     )
+    if label != key:
+        tool._haris_mcp_server_key = key
     tool["require_approval"] = foundry_require_approval(
         server["url"], settings["allowed_tools"], config.HARIS_REVIEWED_READS
     )

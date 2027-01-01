@@ -475,8 +475,19 @@ def get_mcp_tool_functions_cached():
                 state.failed.add(key)
                 logger.warning("MCP tool discovery failed for %s; retry on next request", key)
         handlers, definitions = [], []
+        native_labels = set()
         for key in enabled:
             h, d = state.tools.get(key, ([], []))
+            for tool in h:
+                contract = native_mcp.tool_contract(tool)
+                if contract is not None:
+                    label = contract["server_label"]
+                    if label in native_labels:
+                        raise NativeConnectionError(
+                            "Two enabled Foundry MCP connections use the same model label. "
+                            "Disable one connection and start a new request."
+                        )
+                    native_labels.add(label)
             handlers.extend(h)
             definitions.extend(d)
         return handlers, definitions

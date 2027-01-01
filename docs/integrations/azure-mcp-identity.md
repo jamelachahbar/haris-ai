@@ -66,6 +66,10 @@ Servers that run in Foundry follow stricter rules:
 - Set `HARIS_REVIEWED_READS=ask` and run `azd provision` to require approval for reviewed reads too.
   Legacy ARM tool names are not in the reviewed list and ask.
 - They need an HTTPS address that Foundry can reach, `streamable-http`, and a list of exact tool names.
+- Haris shortens long server labels sent to Foundry without changing the saved connection or MCP tool names.
+  If model router rejects a tool name already stored in an older conversation, start a new chat. Haris does
+  not reset the old chat. If a configured tool name cannot fit the model's function-name limit, remove it
+  from the selected tools or use a shorter name on the MCP server.
 - Credentials belong in the Foundry connection. Haris never forwards its own.
 - MCP prompts and embedded app screens don't work. Keep servers that need them local.
 - If the policy, connection or storage can't be verified, Haris blocks the tool instead of guessing.

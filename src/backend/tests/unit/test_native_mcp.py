@@ -181,6 +181,73 @@ def test_public_native_sdk_serialization_has_no_connection_or_headers():
     }
 
 
+def test_long_native_key_uses_stable_wire_label_without_changing_tool_or_approval():
+    from services.harness.sse import ToolActivityTracker
+
+    key = "native_" + "a" * 64
+    server = {
+        "url": "https://example.test/mcp",
+        "native_mcp": {"connection_id": "arm", "allowed_tools": ["query_costs"]},
+    }
+    tool = native_mcp.make_tool(key, server)
+    wire = tool.as_dict()
+    label = wire["server_label"]
+    assert len(f"{label}___query_costs") <= 64
+    assert label != key
+    assert wire["project_connection_id"] == "arm"
+    assert wire["allowed_tools"] == ["query_costs"]
+    assert wire["require_approval"] == "always"
+    assert native_mcp.make_tool(key, server).as_dict() == wire
+    assert native_mcp.make_tool(key[:-1] + "b", server).as_dict()["server_label"] != label
+
+    tracker = ToolActivityTracker([tool])
+    tracker.start("call-1", f"{label}___query_costs", {})
+    assert tracker.state["call-1"]["last"]["tool_name"] == f"{key}___query_costs"
+
+
+def test_native_wire_label_rejects_unrepresentable_tool_name():
+    key = "native_" + "a" * 64
+    server = {
+        "url": "https://example.test/mcp",
+        "native_mcp": {"connection_id": "arm", "allowed_tools": ["x" * 31]},
+    }
+    wire = native_mcp.make_tool(key, server).as_dict()
+    assert len(wire["server_label"]) + 13 + len(wire["allowed_tools"][0]) == 64
+    server["native_mcp"]["allowed_tools"] = ["x" * 32]
+    with pytest.raises(ValueError, match="tool name is too long"):
+        native_mcp.make_tool(key, server)
+
+
+def test_registry_rejects_conflicting_native_wire_labels(monkeypatch):
+    from services import runtime_scope
+    from services.harness import runner, tool_registry
+
+    key = "native_" + "a" * 64
+    server = {
+        "url": "https://example.test/mcp",
+        "enabled": True,
+        "native_mcp": {"connection_id": None, "allowed_tools": ["query_costs"]},
+    }
+    label = native_mcp.make_tool(key, server).as_dict()["server_label"]
+    monkeypatch.setattr(runner, "get_effective_mcp_servers", lambda: {key: server, label: server})
+    runtime_scope.invalidate_runtime_state()
+    try:
+        with pytest.raises(ValueError, match="same model label"):
+            tool_registry.get_mcp_tool_functions_cached()
+    finally:
+        runtime_scope.invalidate_runtime_state()
+
+
+def test_legacy_replay_length_error_explains_how_to_continue():
+    wrapped = RuntimeError("Service failed")
+    wrapped.__cause__ = ValueError(
+        "Invalid 'messages[4].tool_calls[0].function.name': string too long. "
+        "Expected a string with maximum length 64, but got a string with length 95 instead."
+    )
+    assert "Start a new chat" in native_mcp.replay_name_error(wrapped)
+    assert native_mcp.replay_name_error(ValueError("Invalid tool name")) is None
+
+
 @pytest.mark.parametrize("enabled", [True, False])
 def test_default_registry_selection_honors_owner_and_skips_local_discovery(monkeypatch, enabled):
     from services import mcp_server_store, runtime_scope
