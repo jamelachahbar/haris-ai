@@ -300,7 +300,13 @@ Experimental; read [Action execution](action-execution-obo.md) first.
 ### MCP tool approval
 
 Catalog-reviewed MCP reads (the built-in Microsoft Learn searches and the Azure Resource Manager cost
-reads) run without approval by default. To require approval for them:
+reads) run without approval by default.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `HARIS_REVIEWED_READS` | `allow` | `allow`: reviewed reads run without approval. `ask`: they ask first |
+
+To require approval for them:
 
 ```powershell
 azd env set HARIS_REVIEWED_READS ask
