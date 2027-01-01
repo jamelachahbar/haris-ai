@@ -305,6 +305,18 @@ def validate_server(server: dict) -> None:
         raise ValueError("Caller-scoped MCP authentication cannot be replaced with a shared Foundry connection")
 
 
+_TOOL_NAME_TOO_LONG = (
+    "A Foundry MCP tool name is too long for the model. "
+    "Remove the long-named tool from the connection's allowed tools or use a shorter MCP tool name."
+)
+
+
+def check_tool_names(names) -> None:
+    """Reject tool names that would not fit beside the longest server label."""
+    if _MAX_FUNCTION_NAME - _HOSTED_NAME_OVERHEAD - max(map(len, names), default=0) < _MAX_SERVER_LABEL:
+        raise NativeConnectionError(_TOOL_NAME_TOO_LONG)
+
+
 def make_tool(key: str, server: dict):
     from core import config
 
@@ -319,10 +331,7 @@ def make_tool(key: str, server: dict):
         digest = hashlib.sha256(key.encode()).hexdigest()
         label = _SHORT_LABEL_PREFIX + digest[:_MAX_SERVER_LABEL - len(_SHORT_LABEL_PREFIX)]
     if len(label) > label_budget:
-        raise NativeConnectionError(
-            "A Foundry MCP tool name is too long for the model. "
-            "Remove the long-named tool from the connection's allowed tools or use a shorter MCP tool name."
-        )
+        raise NativeConnectionError(_TOOL_NAME_TOO_LONG)
     tool = AzureAIClient.get_mcp_tool(
         name=label,
         url=server["url"],

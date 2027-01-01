@@ -7,7 +7,8 @@ read the notes before you upgrade.
 
 ### Changed
 - Reviewed Microsoft Learn and ARM cost reads can run without approval. Set `HARIS_REVIEWED_READS=ask` and
-  run `azd provision` to restore their prompts; explicit local server modes and Toolbox rules stay unchanged.
+  run `azd provision` to require approval for them. Servers with an explicit `never` mode, including built-in
+  Microsoft Learn when `HARIS_MCP_EXECUTION=local`, still run without approval; Toolbox rules stay unchanged.
 - New custom MCP servers default to requiring approval. Existing servers with `auto` or no mode now ask unless
   the tool is reviewed; explicitly configured `never` continues to run without approval.
 - Existing legacy ARM tool names require approval until their behavior is verified.

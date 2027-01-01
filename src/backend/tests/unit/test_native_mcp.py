@@ -216,6 +216,9 @@ def test_native_wire_label_rejects_unrepresentable_tool_name():
     server["native_mcp"]["allowed_tools"] = ["x" * 32]
     with pytest.raises(ValueError, match="tool name is too long"):
         native_mcp.make_tool(key, server)
+    native_mcp.check_tool_names(["x" * 31])
+    with pytest.raises(ValueError, match="tool name is too long"):
+        native_mcp.check_tool_names(["x" * 32])
 
 
 def test_registry_rejects_conflicting_native_wire_labels(monkeypatch):

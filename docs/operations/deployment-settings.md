@@ -297,11 +297,21 @@ Experimental; read [Action execution](action-execution-obo.md) first.
 | `HARIS_ACTIONS_EXECUTE` | `false` | `true` lets **approved** proposals change Azure |
 | `HARIS_EXECUTION_IDENTITY` | `obo` | `obo`: as the signed-in user (recommended). `managed_identity`: as Haris |
 
-### Foundry Toolbox (optional)
+### MCP tool approval
 
-For catalog-reviewed MCP reads, `HARIS_REVIEWED_READS` defaults to `allow`. Set it to `ask` and run
-`azd provision` to require approval for those reads. Explicit server modes `never` and `always`, and
-Foundry Toolbox rules, are unchanged. Restart requests after provisioning.
+Catalog-reviewed MCP reads (the built-in Microsoft Learn searches and the Azure Resource Manager cost
+reads) run without approval by default. To require approval for them:
+
+```powershell
+azd env set HARIS_REVIEWED_READS ask
+azd provision
+```
+
+Any value other than `allow` or `ask` counts as `ask`. Explicit server modes win: `always` always asks,
+and `never` never asks. This includes the built-in Microsoft Learn server when
+`HARIS_MCP_EXECUTION=local`. Foundry Toolbox rules are unchanged. Start a new request after provisioning.
+
+### Foundry Toolbox (optional)
 
 A [Foundry Toolbox](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox) puts several MCP servers behind
 one address. Haris then searches for the right tool per question instead of loading every tool.

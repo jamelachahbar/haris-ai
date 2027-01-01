@@ -226,9 +226,12 @@ MCP_SERVER_URL = os.getenv("MCP_SERVER_URL") or os.getenv("MCP_GENERIC_SERVER_UR
 # Entra resource URI the Azure MCP Server validates inbound tokens against
 # (api://<app-registration-client-id>). Empty means the server is unauthenticated.
 MCP_SERVER_AUDIENCE = (os.getenv("MCP_SERVER_AUDIENCE") or "").strip()
-HARIS_REVIEWED_READS = os.getenv("HARIS_REVIEWED_READS", "allow").strip().lower()
-if HARIS_REVIEWED_READS not in {"allow", "ask"}:
-    HARIS_REVIEWED_READS = "ask"
+def parse_reviewed_reads(raw: str | None) -> str:
+    value = (raw if raw is not None else "allow").strip().lower()
+    return value if value in {"allow", "ask"} else "ask"
+
+
+HARIS_REVIEWED_READS = parse_reviewed_reads(os.getenv("HARIS_REVIEWED_READS"))
 
 # Multiple MCP Servers Configuration
 # Each server should have a name, URL, transport type, approval mode and enabled flag.

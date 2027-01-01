@@ -42,6 +42,15 @@ def test_reviewed_read_setting_fails_closed(setting):
     assert decide(LEARN.url, LEARN.read_tools[0], "always", setting) is Decision.ASK
 
 
+@pytest.mark.parametrize(("raw", "expected"), [
+    (None, "allow"), (" ALLOW ", "allow"), ("Ask", "ask"), ("", "ask"), ("yes", "ask"),
+])
+def test_reviewed_read_env_value_fails_closed(raw, expected):
+    from core.config import parse_reviewed_reads
+
+    assert parse_reviewed_reads(raw) == expected
+
+
 @pytest.mark.parametrize("tool", ARM.legacy_read_tools)
 def test_legacy_arm_tools_require_approval(tool):
     assert decide(ARM.url, tool, "auto") is Decision.ASK

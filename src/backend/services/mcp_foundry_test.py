@@ -28,7 +28,7 @@ def _result(status: str, *, tools=None, error=None) -> dict:
 
 def _probe(server: dict, provisional: bool = False) -> dict:
     from core import config
-    from services.harness.native_mcp import make_tool
+    from services.harness.native_mcp import check_tool_names, make_tool
 
     deadline = time.monotonic() + min(max(server.get("timeout_seconds") or 25, 1), 25)
     def validate():
@@ -49,6 +49,8 @@ def _probe(server: dict, provisional: bool = False) -> dict:
     if time.monotonic() >= deadline:
         return _result("timeout", error="Foundry discovery timed out; execution not verified.")
     validate()
+    # Real chat connections may use the longest label; fail here rather than in chat.
+    check_tool_names(server["allowed_tools"])
     tool = make_tool("connection_test", {
         **server, **({"execution_mode": "admin_probe"} if provisional else {}),
         "native_mcp": {"connection_id": server["project_connection_id"],
