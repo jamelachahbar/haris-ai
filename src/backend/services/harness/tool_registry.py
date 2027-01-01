@@ -14,6 +14,7 @@ from typing import Any, Dict, Optional
 
 from agent_framework._tools import FunctionTool
 from core import config
+from core.mcp_catalog import ARM_LEGACY_TOOL_ALIASES
 from mcp_handlers.mcp_client import ServerConnection
 from . import runner as core
 from . import toolbox_policy
@@ -83,7 +84,7 @@ def get_mcp_tool_functions_from_server(mcp_server_url, transport_type="sse", app
                     description = toolbox_policy.TOOL_SEARCH_HINT + (description or "")
                 input_schema = tool_info.get("inputSchema", {}) or tool_info.get("input_schema", {})
 
-                needs_approval = toolbox_policy.requires_approval(tool_info, approval_mode, toolbox)
+                needs_approval = toolbox_policy.requires_approval(tool_info, approval_mode, toolbox, mcp_server_url)
                 revalidate = (approval_cache is not None
                               and str(approval_mode or "").strip().lower() == "toolbox"
                               and name != toolbox_policy.SEARCH_TOOL and not needs_approval)
@@ -240,8 +241,6 @@ def get_mcp_tool_functions_from_server(mcp_server_url, transport_type="sse", app
                     func=tool_handler,
                     input_model=input_schema if input_schema else None,
                 )
-                # The framework only forces approval for "always_require"; our
-                # store's "always" / "never" / "auto" values must be mapped.
                 if needs_approval:
                     ft_kwargs["approval_mode"] = "always_require"
                 ft = FunctionTool(**ft_kwargs)
@@ -426,7 +425,8 @@ def get_effective_mcp_servers() -> dict:
             logger.warning(f"Failed to load custom MCP servers: {e}")
 
     if not servers and getattr(config, "MCP_SERVER_URL", ""):
-        servers["legacy"] = {"url": config.MCP_SERVER_URL, "name": "legacy", "transport": "sse", "enabled": True, "headers": None}
+        servers["legacy"] = {"url": config.MCP_SERVER_URL, "name": "legacy", "transport": "sse", "enabled": True, "headers": None,
+                             "approval_mode": "never"}
     return servers
 
 def get_mcp_tool_functions_for_all_servers():
@@ -475,8 +475,19 @@ def get_mcp_tool_functions_cached():
                 state.failed.add(key)
                 logger.warning("MCP tool discovery failed for %s; retry on next request", key)
         handlers, definitions = [], []
+        native_labels = set()
         for key in enabled:
             h, d = state.tools.get(key, ([], []))
+            for tool in h:
+                contract = native_mcp.tool_contract(tool)
+                if contract is not None:
+                    label = contract["server_label"]
+                    if label in native_labels:
+                        raise NativeConnectionError(
+                            "Two enabled Foundry MCP connections use the same model label. "
+                            "Disable one connection and start a new request."
+                        )
+                    native_labels.add(label)
             handlers.extend(h)
             definitions.extend(d)
         return handlers, definitions
@@ -700,14 +711,6 @@ def get_mcp_prompt(server_name: str, prompt_name: str, arguments: str = "") -> s
         return json.dumps({"error": str(e)})
 
 
-_LEGACY_ARM_TOOL_ALIASES = {
-    "cost_query": ("query_costs",),
-    "get_cost_details": ("query_costs",),
-    "get_cost_forecast": ("forecast_costs",),
-    "get_budgets": ("list_budgets", "get_budget"),
-}
-
-
 def _adx_configured() -> bool:
     from user_functions import query_adx_strict
 
@@ -733,7 +736,7 @@ def _arm_mcp_covered_tools(mcp_handlers: list) -> set[str]:
             continue
         for name in contract.get("allowed_tools") or ():
             remote_name = str(name).rsplit("__", 1)[-1]
-            names.update(_LEGACY_ARM_TOOL_ALIASES.get(remote_name, (remote_name,)))
+            names.update(ARM_LEGACY_TOOL_ALIASES.get(remote_name, (remote_name,)))
     return names & ARM_READ_TOOLS
 
 

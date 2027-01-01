@@ -639,7 +639,7 @@ def test_connect_registry_assembly_and_agent_fingerprint(management, monkeypatch
         assert len(contracts) == 1
         assert tools[0]["project_connection_id"] == result.project_connection_id
         assert tools[0]["allowed_tools"] == ["query_costs"]
-        assert tools[0]["require_approval"] == "always"
+        assert tools[0]["require_approval"] == "never"
         next_agent = runner._create_agent(tools)
         assert first_agent._haris_runtime_binding[1] != next_agent._haris_runtime_binding[1]
         project.agents.assert_not_called()

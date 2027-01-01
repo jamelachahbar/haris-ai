@@ -75,6 +75,7 @@ GROUPS: list[tuple[str, list[Setting]]] = [
         Setting("FOUNDRY_TOOLBOX_NAME", "Toolbox name"),
         Setting("MCP_TOOLBOX_SERVERS", "Server keys behind the Toolbox; others need FOUNDRY_TOOLBOX_<KEY>_URL"),
         Setting("MCP_TOOLBOX_APPROVAL_MODE", "Approval for Toolbox tool calls", ("always", "toolbox", "never")),
+        Setting("HARIS_REVIEWED_READS", "Approval for catalog-reviewed MCP reads", ("allow", "ask")),
         Setting("MCP_TOOLBOX_URL", "Use an existing Toolbox endpoint instead (empty = the managed one)"),
     ]),
     ("AI models", [

@@ -13,6 +13,8 @@ from agent_framework.azure import AzureAIClient
 from azure.core.exceptions import HttpResponseError
 from openai import APIStatusError
 
+from core import config
+from core.mcp_catalog import LEARN, foundry_require_approval
 from utils.retry_handler import retry_after_seconds
 
 from . import native_mcp
@@ -21,19 +23,17 @@ logger = logging.getLogger(__name__)
 _VERSION_RETRIES = 4
 _MAX_RETRIES = 2
 _BUDGET_SECONDS = 30.0
-_LEARN = {
-    "type": "mcp",
-    "server_label": "microsoft_learn",
-    "server_url": "https://learn.microsoft.com/api/mcp",
-    "allowed_tools": ["microsoft_docs_search", "microsoft_docs_fetch", "microsoft_code_sample_search"],
-    "require_approval": "always",
-}
-
-
 def _safe_tools(tools: list) -> bool:
+    learn = {
+        "type": "mcp",
+        "server_label": "microsoft_learn",
+        "server_url": LEARN.url,
+        "allowed_tools": list(LEARN.read_tools),
+        "require_approval": foundry_require_approval(LEARN.url, LEARN.read_tools, config.HARIS_REVIEWED_READS),
+    }
     return all(
         isinstance(tool, FunctionTool) or inspect.isroutine(tool)
-        or native_mcp.tool_contract(tool) == _LEARN
+        or native_mcp.tool_contract(tool) == learn
         for tool in tools
     )
 

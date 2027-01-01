@@ -1226,9 +1226,9 @@ def pending_approval_requests(session_id: str) -> list[dict]:
 
 def read_only_requests(requests) -> bool:
     """True when every approval request is a known read-only lookup (re-running it changes nothing)."""
-    from services.mcp_native_policy import ARM_READ_TOOLS, LEGACY_ARM_READ_TOOLS
+    from core.mcp_catalog import ARM
 
-    allowed = ARM_READ_TOOLS | LEGACY_ARM_READ_TOOLS | {"query_adx_database"}
+    allowed = ARM.reviewed | {"query_adx_database"}
     names = [str(getattr(getattr(r, "function_call", None), "name", "") or "").rsplit("___", 1)[-1]
              for r in requests]
     return bool(names) and all(name in allowed for name in names)
@@ -1844,6 +1844,8 @@ def _stream_response_unlocked(user_input: str, session_id: str) -> Generator[str
                         session_pending_approvals[session_id] = {"requests": [], "status": "uncertain"}
                     if safe_error is e and (tool_call_seen or pending_approval):
                         safe_error = _interrupted_response(e)
+                    if safe_error is e and not received_update:
+                        safe_error = native_mcp.replay_name_error(e) or e
                     event_queue.put(format_error(safe_error))
                     break  # Don't retry non-stale errors
 

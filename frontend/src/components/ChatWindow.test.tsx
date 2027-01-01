@@ -295,7 +295,7 @@ const chart = { role: 'agent', content: '', chart_included: true, chart_data: 'a
 describe('ChatWindow visualization delivery', () => {
   it('identifies the MCP server in streamed and completed tool activity', async () => {
     const key = `native_${'a'.repeat(64)}`;
-    const tool = `${key}__query_costs`;
+    const tool = `${key}___query_costs`;
     vi.spyOn(mcpServersApi, 'list').mockResolvedValue({ builtin: [], custom: [{
       key, name: 'Azure Resource Manager MCP', url: 'https://mcp.management.azure.com/',
       transport: 'streamable-http', auth_mode: 'none', approval_mode: 'always', enabled: true, builtin: false, has_token: false,

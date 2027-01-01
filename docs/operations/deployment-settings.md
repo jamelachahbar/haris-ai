@@ -136,16 +136,84 @@ Foundry portal.
 
 ### Switching models and Model Router
 
-Set `AZURE_AI_AGENT_MODEL_DEPLOYMENT_NAME` to a deployment in your Foundry project, then run `azd provision`. Locally,
-change `.env` and restart the backend. The name alone doesn't create quota or access.
+Set `AZURE_AI_AGENT_MODEL_DEPLOYMENT_NAME` to the model the agent should use, then run `azd provision`. Locally,
+point `.env` at an existing deployment and restart the backend. The name alone doesn't create quota or access.
+
+`azd provision` names the deployment after the model, so set the name, version, SKU and capacity together. Set them in
+the azd environment: if you change the variable only on the container app, the next `azd deploy` resets it.
 
 - [Model Router](https://learn.microsoft.com/azure/foundry/openai/how-to/model-router-apis) works too. Its `auto` option
-  is a preview; check that your project has it.
+  is a preview; check that your project has it. For example, with the version one deployment uses:
+
+  ```powershell
+  azd env set AZURE_AI_AGENT_MODEL_DEPLOYMENT_NAME model-router
+  azd env set AZURE_AI_AGENT_MODEL_VERSION 2025-11-18
+  azd env set AZURE_AI_AGENT_MODEL_SKU GlobalStandard
+  azd env set AZURE_AI_AGENT_MODEL_CAPACITY <units-your-quota-allows>
+  azd provision
+  ```
+
+  Use the version the Foundry model catalog offers in your region. Model Router needs its own quota.
 - Haris picks its instructions by model: `haris_agent-gpt4.xml` for GPT-4o and older GPT-4 models, `haris_agent.xml` for
   all others.
 - For a model Haris doesn't know, it sends no sampling or reasoning options. Set `MAX_CONTEXT_TOKENS` if the model needs
   a limit.
 - Skill drafts, reviews and follow-up suggestions use the agent model.
+
+#### Model Router routing mode and models
+
+Model Router picks a model for each request. You can change two things:
+[how it chooses](https://learn.microsoft.com/azure/foundry/openai/how-to/model-router-configure#choose-a-routing-mode),
+and which models it can use. The Haris deployment settings don't include these yet, so change them on the deployment
+itself.
+
+| Routing mode | How it chooses |
+|---|---|
+| `balanced` (default) | The cheapest model within a small quality range of the best one |
+| `cost` | The cheapest model within a wider quality range. Suits high volume and simple questions |
+| `quality` | The best model for each prompt, regardless of cost |
+
+To change an existing deployment, send the full deployment body again with a `routing` object. Leave out `models` to
+route across every model available in your region. Changes take up to five minutes to apply.
+
+**In the Foundry portal**, you can set these only when you create a deployment: in the model catalog, select
+`model-router` > **Deploy** > **Custom settings**, then choose a **Routing mode** and, optionally,
+**Route to a subset of models**. The portal can't change them on an existing deployment, including the one `azd`
+creates, so use the command below for that.
+
+```powershell
+$sub = az account show --query id -o tsv
+$url = "https://management.azure.com/subscriptions/$sub/resourceGroups/<resource-group>/providers/" +
+  "Microsoft.CognitiveServices/accounts/<foundry-resource>/deployments/model-router?api-version=2025-10-01-preview"
+@{
+  sku        = @{ name = 'GlobalStandard'; capacity = <current-capacity> }
+  properties = @{
+    model   = @{ format = 'OpenAI'; name = 'model-router'; version = '2025-11-18' }
+    routing = @{
+      mode   = 'cost'
+      # Optional. Use exact values from the supported models list.
+      models = @(
+        @{ format = 'OpenAI'; name = '<model>'; version = '<version>' }
+        @{ format = 'OpenAI'; name = '<model>'; version = '<version>' }
+      )
+    }
+  }
+} | ConvertTo-Json -Depth 6 | Set-Content routing.json
+az rest --method put --url $url --body "@routing.json"
+az rest --method get --url $url --query "properties.routing"
+```
+
+- Keep the current SKU and capacity in the body. Check them first with the same `az rest --method get` command.
+- If you set a model list, pick at least two so Model Router can switch when one fails. Use the exact names and versions
+  from the [supported models](https://learn.microsoft.com/azure/foundry/openai/concepts/model-router-models#supported-models).
+  New models aren't added to a list automatically, and Claude models need their own deployment in the same resource.
+- The usable context window is the smallest one among the listed models. Haris assumes 128K for Model Router. If a
+  listed model has less, set `MAX_CONTEXT_TOKENS` on the API container app.
+- Haris sends no reasoning settings to Model Router, so `REASONING_EFFORT` and `REASONING_VERBOSITY` don't apply.
+- **Check the routing again after `azd provision`.** The deployment template has no routing settings, so provisioning
+  may reset them to `balanced` and every model. Send the same request again if it does.
+- A deployment you created yourself under another name works for testing. Haris can only use it if you change
+  `AZURE_AI_AGENT_MODEL_DEPLOYMENT_NAME` on the API container app, and `azd` resets that change.
 
 ### ARM MCP access
 
@@ -228,6 +296,26 @@ Experimental; read [Action execution](action-execution-obo.md) first.
 |---|---|---|
 | `HARIS_ACTIONS_EXECUTE` | `false` | `true` lets **approved** proposals change Azure |
 | `HARIS_EXECUTION_IDENTITY` | `obo` | `obo`: as the signed-in user (recommended). `managed_identity`: as Haris |
+
+### MCP tool approval
+
+Catalog-reviewed MCP reads (the built-in Microsoft Learn searches and the Azure Resource Manager cost
+reads) run without approval by default.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `HARIS_REVIEWED_READS` | `allow` | `allow`: reviewed reads run without approval. `ask`: they ask first |
+
+To require approval for them:
+
+```powershell
+azd env set HARIS_REVIEWED_READS ask
+azd provision
+```
+
+Any value other than `allow` or `ask` counts as `ask`. Explicit server modes win: `always` always asks,
+and `never` never asks. This includes the built-in Microsoft Learn server when
+`HARIS_MCP_EXECUTION=local`. Foundry Toolbox rules are unchanged. Start a new request after provisioning.
 
 ### Foundry Toolbox (optional)
 

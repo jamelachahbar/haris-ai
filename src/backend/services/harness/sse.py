@@ -546,7 +546,13 @@ def _connected_tools(tools) -> frozenset[str]:
 
 class ToolActivityTracker:
     def __init__(self, tools, state=None):
+        from .native_mcp import tool_contract
+
         self.state = state if state is not None else {}
+        self.native_server_keys = {
+            tool_contract(tool)["server_label"]: tool._haris_mcp_server_key
+            for tool in tools if getattr(tool, "_haris_mcp_server_key", None)
+        }
         self.toolbox_names = {
             getattr(tool, "name", "") for tool in tools
             if getattr(tool, "_haris_toolbox_version", None)
@@ -593,6 +599,10 @@ class ToolActivityTracker:
 
         if not isinstance(call_id, str) or not 0 < len(call_id) <= 200:
             return None
+        if isinstance(name, str):
+            label, separator, tool = name.partition("___")
+            if separator and label in self.native_server_keys:
+                name = f"{self.native_server_keys[label]}{separator}{tool}"
         name = name if isinstance(name, str) and _ACTIVITY_NAME.fullmatch(name) else "tool"
         record = self.state.setdefault(call_id, {"name": name, "arguments": {}})
         if name != "tool":

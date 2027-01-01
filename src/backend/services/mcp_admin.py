@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from auth.mcp_admin import admin_status, require_mcp_admin
 from auth.models import UserSession
 from core import config
+from core.mcp_catalog import ARM_DEFAULT_TOOLS, CATALOG, LEARN
 from services.mcp_native_policy import (
     ARM_MCP_URL,
     ARM_READ_TOOLS,
@@ -30,14 +31,11 @@ from services.mcp_server_store import CustomServer, get_mcp_server_store
 
 API_VERSION = "2025-04-01-preview"
 UPDATE_API_VERSION = "2025-06-01"
-LEARN_URL = "https://learn.microsoft.com/api/mcp"
+LEARN_URL = LEARN.url
 ARM_AUDIENCE = "api://22bfbae3-f4e7-485f-be43-8cee15065084"
 ARM_AUDIENCE_PROVENANCE = ARM_MCP_URL + ".well-known/oauth-protected-resource"
 ARM_HEADERS = {"x-mcp-toolset": "CostManagement"}
-READ_CAPS = {
-    ARM_MCP_URL: ARM_READ_TOOLS,
-    LEARN_URL: frozenset({"microsoft_docs_search", "microsoft_docs_fetch", "microsoft_code_sample_search"}),
-}
+READ_CAPS = {url: frozenset(server.read_tools) for url, server in CATALOG.items()}
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}\Z")
 _PROJECT = re.compile(
     r"/subscriptions/([0-9a-fA-F-]{36})/resourceGroups/([A-Za-z0-9_.()-]{1,90})"
@@ -418,7 +416,7 @@ def connectors() -> dict:
             description_short="Reviewed read-only CostManagement tools; identity compatibility unverified.",
             endpoint=ARM_MCP_URL, auth_methods=["ProjectManagedIdentity"], audience=ARM_AUDIENCE,
             audience_provenance=ARM_AUDIENCE_PROVENANCE, identity_compatibility="unverified",
-            reviewed_tool_cap=sorted(ARM_READ_TOOLS), default_tools=["query_costs"],
+            reviewed_tool_cap=sorted(ARM_READ_TOOLS), default_tools=list(ARM_DEFAULT_TOOLS),
             headers=ARM_HEADERS, connection_kind="project_connection"),
         ConnectorPreset(id="learn", name="Microsoft Learn",
             description_short="Public, connectionless built-in documentation tools.",
@@ -470,7 +468,7 @@ def existing_connections(user: UserSession) -> dict:
             name = connection_id.rsplit("/", 1)[1]
             _name(name)
             setup = ConnectionSetup(name=name, url=ARM_MCP_URL, audience=ARM_AUDIENCE,
-                                    allowed_tools=["query_costs"], headers=ARM_HEADERS)
+                                    allowed_tools=list(ARM_DEFAULT_TOOLS), headers=ARM_HEADERS)
             _verify_connection(data, setup, resource, name)
             if data["properties"]["target"] != ARM_MCP_URL:
                 continue

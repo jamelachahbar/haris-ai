@@ -80,7 +80,7 @@ function ActivityRow({ step, isCompleted, onInspect, serverNames }: { step: Thin
   const detailsId = useId();
   const activity = step.activity!;
   const toolName = activity.target_tool || activity.tool_name;
-  const nativeTool = /^(native_[a-f0-9]{64})__(.+)$/.exec(toolName);
+  const nativeTool = /^(native_[a-f0-9]{64})_{2,}(.+)$/.exec(toolName);
   const label = nativeTool && serverNames[nativeTool[1]] ? `${serverNames[nativeTool[1]]} · ${nativeTool[2]}` : toolName;
   const phaseLabel = {
     running: isCompleted ? 'Not confirmed' : 'Running',

@@ -61,8 +61,8 @@ def mentioned_tools(text: str) -> set[str]:
 
 
 def public_tool(name: str) -> str:
-    """The tool's own name. The prefix Haris generates for a connection looks like a secret and helps nobody."""
-    return re.sub(r"\Anative_[0-9a-f]{64}_{2,}", "", name)
+    """Strip Haris-generated connection prefixes from tool names for session reviews."""
+    return re.sub(r"\Anative_(?:[0-9a-f]{64}|[0-9a-f]{13})_{2,}", "", name)
 
 
 def tool_aliases(name: str) -> set[str]:

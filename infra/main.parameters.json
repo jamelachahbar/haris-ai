@@ -47,6 +47,9 @@
     "mcpToolboxApprovalMode": {
       "value": "${MCP_TOOLBOX_APPROVAL_MODE=always}"
     },
+    "harisReviewedReads": {
+      "value": "${HARIS_REVIEWED_READS=allow}"
+    },
     "deployWithAroMcp": {
       "value": "${DEPLOY_ARO_MCP=false}"
     },

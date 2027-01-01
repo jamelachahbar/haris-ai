@@ -185,7 +185,7 @@ describe('mounted Toolbox activity', () => {
 
   it('displays the mapped native server name without changing execution details', async () => {
     const key = `native_${'a'.repeat(64)}`;
-    const tool = `${key}__query_costs`;
+    const tool = `${key}___query_costs`;
     const steps = reduceThinkingSteps([], activityEvent('native', 'running', { source: 'Tool', tool_name: tool, target_tool: undefined }));
     await act(async () => root.render(createElement(ThinkingSteps, { steps, serverNames: { [key]: 'Azure Resource Manager MCP' } })));
     expect(host.querySelector('.ts-activity-name')?.textContent).toBe('Azure Resource Manager MCP · query_costs');
