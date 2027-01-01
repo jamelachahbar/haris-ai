@@ -136,11 +136,24 @@ Foundry portal.
 
 ### Switching models and Model Router
 
-Set `AZURE_AI_AGENT_MODEL_DEPLOYMENT_NAME` to a deployment in your Foundry project, then run `azd provision`. Locally,
-change `.env` and restart the backend. The name alone doesn't create quota or access.
+Set `AZURE_AI_AGENT_MODEL_DEPLOYMENT_NAME` to the model the agent should use, then run `azd provision`. Locally,
+point `.env` at an existing deployment and restart the backend. The name alone doesn't create quota or access.
+
+`azd provision` names the deployment after the model, so set the name, version, SKU and capacity together. Set them in
+the azd environment: if you change the variable only on the container app, the next `azd deploy` resets it.
 
 - [Model Router](https://learn.microsoft.com/azure/foundry/openai/how-to/model-router-apis) works too. Its `auto` option
-  is a preview; check that your project has it.
+  is a preview; check that your project has it. For example, with the version one deployment uses:
+
+  ```powershell
+  azd env set AZURE_AI_AGENT_MODEL_DEPLOYMENT_NAME model-router
+  azd env set AZURE_AI_AGENT_MODEL_VERSION 2025-11-18
+  azd env set AZURE_AI_AGENT_MODEL_SKU GlobalStandard
+  azd env set AZURE_AI_AGENT_MODEL_CAPACITY <units-your-quota-allows>
+  azd provision
+  ```
+
+  Use the version the Foundry model catalog offers in your region. Model Router needs its own quota.
 - Haris picks its instructions by model: `haris_agent-gpt4.xml` for GPT-4o and older GPT-4 models, `haris_agent.xml` for
   all others.
 - For a model Haris doesn't know, it sends no sampling or reasoning options. Set `MAX_CONTEXT_TOKENS` if the model needs
