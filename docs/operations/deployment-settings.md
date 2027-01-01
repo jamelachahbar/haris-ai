@@ -160,6 +160,56 @@ the azd environment: if you change the variable only on the container app, the n
   a limit.
 - Skill drafts, reviews and follow-up suggestions use the agent model.
 
+#### Model Router routing mode and models
+
+Model Router picks a model for each request. You can change two things:
+[how it chooses](https://learn.microsoft.com/azure/foundry/openai/how-to/model-router-configure#choose-a-routing-mode),
+and which models it can use. The Haris deployment settings don't include these yet, so change them on the deployment
+itself.
+
+| Routing mode | How it chooses |
+|---|---|
+| `balanced` (default) | The cheapest model within a small quality range of the best one |
+| `cost` | The cheapest model within a wider quality range. Suits high volume and simple questions |
+| `quality` | The best model for each prompt, regardless of cost |
+
+To change an existing deployment, send the full deployment body again with a `routing` object. Leave out `models` to
+route across every model available in your region. Changes take up to five minutes to apply.
+
+```powershell
+$sub = az account show --query id -o tsv
+$url = "https://management.azure.com/subscriptions/$sub/resourceGroups/<resource-group>/providers/" +
+  "Microsoft.CognitiveServices/accounts/<foundry-resource>/deployments/model-router?api-version=2025-10-01-preview"
+@{
+  sku        = @{ name = 'GlobalStandard'; capacity = <current-capacity> }
+  properties = @{
+    model   = @{ format = 'OpenAI'; name = 'model-router'; version = '2025-11-18' }
+    routing = @{
+      mode   = 'cost'
+      # Optional. Use exact values from the supported models list.
+      models = @(
+        @{ format = 'OpenAI'; name = '<model>'; version = '<version>' }
+        @{ format = 'OpenAI'; name = '<model>'; version = '<version>' }
+      )
+    }
+  }
+} | ConvertTo-Json -Depth 6 | Set-Content routing.json
+az rest --method put --url $url --body "@routing.json"
+az rest --method get --url $url --query "properties.routing"
+```
+
+- Keep the current SKU and capacity in the body. Check them first with the same `az rest --method get` command.
+- If you set a model list, pick at least two so Model Router can switch when one fails. Use the exact names and versions
+  from the [supported models](https://learn.microsoft.com/azure/foundry/openai/concepts/model-router-models#supported-models).
+  New models aren't added to a list automatically, and Claude models need their own deployment in the same resource.
+- The usable context window is the smallest one among the listed models. Haris assumes 128K for Model Router. If a
+  listed model has less, set `MAX_CONTEXT_TOKENS` on the API container app.
+- Haris sends no reasoning settings to Model Router, so `REASONING_EFFORT` and `REASONING_VERBOSITY` don't apply.
+- **Check the routing again after `azd provision`.** The deployment template has no routing settings, so provisioning
+  may reset them to `balanced` and every model. Send the same request again if it does.
+- A deployment you created yourself under another name works for testing. Haris can only use it if you change
+  `AZURE_AI_AGENT_MODEL_DEPLOYMENT_NAME` on the API container app, and `azd` resets that change.
+
 ### ARM MCP access
 
 The ARM cost tools run as the **Foundry project's managed identity**, not as the signed-in user. That identity needs
