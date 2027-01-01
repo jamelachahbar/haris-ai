@@ -209,6 +209,7 @@ Set with `azd env set NAME value`, then `azd up`.
 | ARO/AKS optimisation | `DEPLOY_ARO_MCP=true` |
 | Foundry Toolbox | `DEPLOY_FOUNDRY_TOOLBOX=true` (needs `azd ext install microsoft.foundry`) |
 | Different models | `AZURE_AI_AGENT_MODEL_DEPLOYMENT_NAME`, `AZURE_OPENAI_MODEL_NAME`; see [switching models](docs/operations/deployment-settings.md#switching-models-and-model-router) |
+| Model Router (optional) | Set the agent model to `model-router`; see [switching models](docs/operations/deployment-settings.md#switching-models-and-model-router). It sends simple prompts to smaller, faster models and hard ones to frontier models, which can lower cost and average latency. Compare it with your current model on your own questions first; see [What is model router?](https://learn.microsoft.com/azure/foundry/openai/concepts/model-router) |
 | Experimental features | See [experimental features](docs/release/experimental-features.md) |
 
 Every setting, recipe and permission: [deployment settings](docs/operations/deployment-settings.md).
