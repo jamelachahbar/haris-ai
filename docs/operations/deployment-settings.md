@@ -176,6 +176,11 @@ itself.
 To change an existing deployment, send the full deployment body again with a `routing` object. Leave out `models` to
 route across every model available in your region. Changes take up to five minutes to apply.
 
+**In the Foundry portal**, you can set these only when you create a deployment: in the model catalog, select
+`model-router` > **Deploy** > **Custom settings**, then choose a **Routing mode** and, optionally,
+**Route to a subset of models**. The portal can't change them on an existing deployment, including the one `azd`
+creates, so use the command below for that.
+
 ```powershell
 $sub = az account show --query id -o tsv
 $url = "https://management.azure.com/subscriptions/$sub/resourceGroups/<resource-group>/providers/" +
