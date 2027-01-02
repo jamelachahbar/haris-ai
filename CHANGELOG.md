@@ -12,6 +12,8 @@ read the notes before you upgrade.
 - New custom MCP servers default to requiring approval. Existing servers with `auto` or no mode now ask unless
   the tool is reviewed; explicitly configured `never` continues to run without approval.
 - Existing legacy ARM tool names require approval until their behavior is verified.
+- Embedded widgets and MCP app views can only send chat messages in response to a user click. Widget
+  follow-ups are placed in the message box for you to send instead of being sent automatically.
 
 ## [0.1.0] - 2026-12-30
 

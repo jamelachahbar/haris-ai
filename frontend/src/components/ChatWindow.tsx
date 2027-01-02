@@ -366,6 +366,11 @@ function ChatWindowContent({ freshSession }: { freshSession: boolean }) {
   const handleMcpSelection = useCallback((sel: { type: string; value: unknown }) => {
     const text = Array.isArray(sel.value) ? sel.value.join(', ') : String(sel.value ?? '');
     setInput(text);
+    // Widget follow-ups are model-generated: let the user review and send them.
+    if (sel.type === 'prompt') {
+      inputRef.current?.focus();
+      return;
+    }
     pendingSendRef.current = true;
     // Clear non-chart MCP UI resources so the choice picker doesn't persist
     setMcpUiResources(prev => {

@@ -64,6 +64,25 @@ const SANDBOX_PROXY_TIMEOUT_MS = 10_000;
 const VIEW_SANDBOX = 'allow-scripts';
 let proxyLoadCounter = 0;
 
+// ── View-initiated chat messages ──────────────────────────────────────────────
+// View HTML can be model-generated, so a message it posts is not proof that the
+// user asked for it. Only accept one right after a real click/keypress (user
+// activation propagates from the view frame to this window), rate-limit it, and
+// never auto-send text from agent-generated widgets.
+
+const WIDGET_URI_PREFIX = 'ui://haris-widgets/';
+const MAX_VIEW_MESSAGE_CHARS = 2000;
+const VIEW_MESSAGE_COOLDOWN_MS = 1500;
+
+function hasTransientUserActivation(): boolean {
+  const activation = (navigator as Navigator & { userActivation?: { isActive?: boolean } }).userActivation;
+  return activation?.isActive === true;
+}
+
+function viewMessageLength(value: unknown): number {
+  return Array.isArray(value) ? value.map(String).join(', ').length : String(value ?? '').length;
+}
+
 // ── URL validation for ui/open-link ───────────────────────────────────────────
 
 function isValidOpenLinkUrl(url: unknown): url is string {
@@ -96,6 +115,7 @@ const McpAppFrame: React.FC<McpAppFrameProps> = ({
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [iframeHeight, setIframeHeight] = useState(300);
   const viewInitializedRef = useRef(false);
+  const lastViewMessageAtRef = useRef(0);
   const { isDark } = useTheme();
 
   // Helpers to send JSON-RPC messages to iframe
@@ -226,6 +246,16 @@ const McpAppFrame: React.FC<McpAppFrameProps> = ({
   }, [toolResult, sendJsonRpcNotification]);
 
   // Handle postMessage from the iframe — JSON-RPC 2.0 + legacy
+  const acceptViewMessage = useCallback((value: unknown): boolean => {
+    const length = viewMessageLength(value);
+    if (length === 0 || length > MAX_VIEW_MESSAGE_CHARS) return false;
+    if (!hasTransientUserActivation()) return false;
+    const now = Date.now();
+    if (now - lastViewMessageAtRef.current < VIEW_MESSAGE_COOLDOWN_MS) return false;
+    lastViewMessageAtRef.current = now;
+    return true;
+  }, []);
+
   const handleMessage = useCallback(
     async (event: MessageEvent) => {
       if (iframeRef.current && event.source !== iframeRef.current.contentWindow) return;
@@ -267,9 +297,11 @@ const McpAppFrame: React.FC<McpAppFrameProps> = ({
             case 'ui/message': {
               const role = msg.params?.role;
               const text = msg.params?.content?.text;
-              if (typeof text === 'string' && onMessage) {
-                onMessage({ role: typeof role === 'string' ? role : 'user', content: text });
+              if (typeof text !== 'string' || !onMessage || !acceptViewMessage(text.trim())) {
+                sendJsonRpc({ jsonrpc: '2.0', id, error: { code: -32000, message: 'Message not accepted' } });
+                break;
               }
+              onMessage({ role: typeof role === 'string' ? role : 'user', content: text.trim() });
               sendJsonRpcResponse(id, {});
               break;
             }
@@ -375,11 +407,13 @@ const McpAppFrame: React.FC<McpAppFrameProps> = ({
               break;
             }
             case 'ui/message': {
-              // User selection from interactive UI (e.g., ask_user_choice)
+              // User selection from interactive UI (e.g., ask_user_choice), or a
+              // widget follow-up, which is only placed in the composer.
               const text = msg.params?.content?.text;
-              if (typeof text === 'string') {
-                onUserSelection?.({ type: 'choice', value: text });
-                onMessage?.({ role: msg.params?.role || 'user', content: text });
+              if (typeof text === 'string' && acceptViewMessage(text.trim())) {
+                const type = resourceUri.startsWith(WIDGET_URI_PREFIX) ? 'prompt' : 'choice';
+                onUserSelection?.({ type, value: text.trim() });
+                onMessage?.({ role: msg.params?.role || 'user', content: text.trim() });
               }
               break;
             }
@@ -395,10 +429,10 @@ const McpAppFrame: React.FC<McpAppFrameProps> = ({
       if (typeof msg.type !== 'string') return;
       switch (msg.type) {
         case 'finelle-user-choice':
-          onUserSelection?.({ type: 'choice', value: msg.selected });
+          if (acceptViewMessage(msg.selected)) onUserSelection?.({ type: 'choice', value: msg.selected });
           break;
         case 'finelle-user-multiselect':
-          onUserSelection?.({ type: 'multiselect', value: msg.selected });
+          if (acceptViewMessage(msg.selected)) onUserSelection?.({ type: 'multiselect', value: msg.selected });
           break;
         case 'finelle-chart-ready':
           if (typeof msg.height === 'number' && msg.height > 0) {
@@ -407,7 +441,7 @@ const McpAppFrame: React.FC<McpAppFrameProps> = ({
           break;
       }
     },
-    [onUserSelection, onMessage, onToolCall, buildHostContext, sendJsonRpc, sendJsonRpcResponse, sendJsonRpcNotification, toolInput, toolResult, resourceMeta, resourceUri],
+    [onUserSelection, onMessage, onToolCall, acceptViewMessage, buildHostContext, sendJsonRpc, sendJsonRpcResponse, sendJsonRpcNotification, toolInput, toolResult, resourceMeta, resourceUri],
   );
 
   useEffect(() => {
