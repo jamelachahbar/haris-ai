@@ -26,8 +26,9 @@ MAX_WIDGETS_PER_TURN = 3
 
 # Injected into every widget. Maps host theme variables onto :root, keeps the
 # frame height in sync with content, and exposes haris.sendPrompt(text) so a
-# widget button can ask a follow-up. Speaks the MCP Apps JSON-RPC protocol the
-# host (McpAppFrame) already implements.
+# widget button can suggest a follow-up. The host accepts it only right after a
+# user click and places it in the composer for the user to send. Speaks the
+# MCP Apps JSON-RPC protocol the host (McpAppFrame) already implements.
 WIDGET_BRIDGE = r"""<meta name="haris-theme" content="">
 <style>
 :root{--color-background-primary:#ffffff;--color-background-secondary:#f8f9fa;--color-text-primary:#3c4043;--color-text-secondary:#5f6368;--color-border-primary:#e8eaed;--font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--border-radius-sm:8px;--border-radius-md:12px;--haris-chart-1:#378ADD;--haris-chart-2:#1D9E75;--haris-chart-3:#D85A30;--haris-chart-4:#7F77DD;--haris-chart-5:#BA7517;--haris-chart-6:#888780;--haris-good:#1D9E75;--haris-bad:#E24B4A;--haris-warn:#BA7517}
